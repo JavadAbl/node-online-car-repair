@@ -2,7 +2,7 @@
 # Production image for the API gateway (no database, no prisma).
 
 # ---- build ----
-FROM node:24.18-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 
 COPY package*.json ./
@@ -12,7 +12,7 @@ COPY . .
 RUN npm run build && npm prune --omit=dev
 
 # ---- runtime ----
-FROM node:24.18-alpine
+FROM node:24-alpine
 WORKDIR /app
 ENV NODE_ENV=production
 

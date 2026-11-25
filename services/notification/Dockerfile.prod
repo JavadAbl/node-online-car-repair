@@ -2,7 +2,7 @@
 # Production image for the notification service (queue worker).
 
 # ---- build: install, generate prisma client, compile ----
-FROM node:24.18-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 
 COPY package*.json ./
@@ -21,7 +21,7 @@ RUN rm -rf src/infrastructure/database/generated/prisma \
     && npm prune --omit=dev
 
 # ---- runtime: compiled app + prod deps only ----
-FROM node:24.18-alpine
+FROM node:24-alpine
 WORKDIR /app
 ENV NODE_ENV=production
 

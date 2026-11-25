@@ -2,7 +2,7 @@
 # Production image for the customer service (NestJS).
 
 # ---- build: install, generate prisma client, compile ----
-FROM node:24.18-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 
 COPY package*.json ./
@@ -19,7 +19,7 @@ RUN rm -rf src/generated/prisma \
     && npm prune --omit=dev
 
 # ---- runtime: compiled app + prod deps only ----
-FROM node:24.18-alpine
+FROM node:24-alpine
 WORKDIR /app
 ENV NODE_ENV=production
 
