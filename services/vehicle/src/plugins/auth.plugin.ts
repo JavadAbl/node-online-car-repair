@@ -15,7 +15,7 @@
 import fp from "fastify-plugin";
 import { FastifyPluginAsync, FastifyReply, FastifyRequest } from "fastify";
 import { StatusCodes } from "http-status-codes";
-import { covers, parseClaims } from "../infrastructure/auth/auth-utils.js";
+import { covers, parseClaims } from "@car-repair/common";
 import { authService } from "../infrastructure/auth/auth.service.js";
 
 /**

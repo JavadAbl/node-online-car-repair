@@ -6,7 +6,7 @@ import { queueGracefulShutdown, startQueues } from "./infrastructure/queue/queue
 import { startRmq, stopRmq } from "./infrastructure/rabbitmq/rmq.provider.js";
 import { startHttpServer } from "./server.js";
 import { collectedRoutePermissions } from "./plugins/auth.plugin.js";
-import { derivePermissionList } from "./infrastructure/auth/auth-utils.js";
+import { derivePermissionList } from "@car-repair/common";
 
 async function run() {
   validateConfig();

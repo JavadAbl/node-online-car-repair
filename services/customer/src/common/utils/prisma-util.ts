@@ -1,80 +1,24 @@
 import { Prisma } from 'src/generated/prisma/client';
 import { GetManyQueryType } from '../contract/query/get-many-query';
+import { buildFindManyArgs as buildFindManyArgsBase } from '@car-repair/data';
 
 /**
  * Builds Prisma findMany arguments based on query criteria.
- *
- * @param T The Prisma model name (e.g., "User", "Post").
- * @param criteria The query parameters from the request.
- * @param options Additional options, including searchable fields.
- * @returns A `PrismaFindManyArgs` object for the specified model.
+ * Shared pagination/search logic lives in @car-repair/data; this wrapper
+ * preserves the Prisma-typed signature used throughout the service.
  */
 export function buildFindManyArgs<T extends keyof Prisma.TypeMap['model']>(
   criteria: GetManyQueryType<T>,
   options?: { searchableFields?: (keyof Prisma.TypeMap['model'][T]['fields'])[] },
 ): Prisma.TypeMap['model'][T]['operations']['findMany']['args'] {
-  // Default page is now 1 (first page)
-  const { page = 1, pageSize = 10, sortBy, sortOrder = 'asc', search } = criteria;
-
-  // Guard against a zero or negative page value – treat it as the first page
-  const safePage = Math.max(page, 1);
-
-  const args: Prisma.TypeMap['model'][T]['operations']['findMany']['args'] = {
-    skip: (safePage - 1) * pageSize,
-    take: Math.min(pageSize, 100),
-  };
-
-  if (sortBy) {
-    args.orderBy = { [sortBy]: sortOrder };
-  }
-
-  // Initialize a where clause to build upon
-  const whereClause: Prisma.TypeMap['model'][T]['operations']['findMany']['args']['where'] = {};
-
-  if (search && options?.searchableFields?.length) {
-    whereClause.OR = options.searchableFields.map((field) => ({
-      [field]: { contains: search, mode: 'insensitive' },
-    }));
-  }
-
-  // If the whereClause has any conditions, attach it to the args
-  if (Object.keys(whereClause).length > 0) {
-    args.where = whereClause;
-  }
-
-  return args;
+  return buildFindManyArgsBase(
+    {
+      page: criteria.page,
+      pageSize: criteria.pageSize,
+      sortBy: criteria.sortBy as string | undefined,
+      sortOrder: criteria.sortOrder,
+      search: criteria.search,
+    },
+    { searchableFields: options?.searchableFields as string[] | undefined },
+  ) as Prisma.TypeMap['model'][T]['operations']['findMany']['args'];
 }
-
-/* 
-//Old Version--------------------------------------------------------------------
-import { Prisma } from "@prisma/client";
-import { GetManyRequestQuery } from "../schemas/common/get-many-request.schema.js";
-
-export function buildFindManyArgs<T extends keyof Prisma.TypeMap["model"]>(
-  criteria: GetManyRequestQuery,
-  options?: {
-    searchableFields?: string[]; // ✅ simpler and flexible
-  },
-): Prisma.TypeMap["model"][T]["operations"]["findMany"]["args"] {
-  // Default page is now 1 (first page)
-  const { page = 1, pageSize = 10, sortBy, sortOrder = "asc", search } = criteria;
-
-  // Guard against a zero or negative page value – treat it as the first page
-  const safePage = Math.max(page, 1);
-
-  const args: Prisma.TypeMap["model"][T]["operations"]["findMany"]["args"] = {
-    skip: (safePage - 1) * pageSize,
-    take: Math.min(pageSize, 100),
-  };
-
-  if (sortBy) {
-    args.orderBy = { [sortBy]: sortOrder };
-  }
-
-  if (search && options?.searchableFields?.length) {
-    args.where = { OR: options.searchableFields.map((field) => ({ [field]: { contains: search } })) };
-  }
-
-  return args;
-}
- */

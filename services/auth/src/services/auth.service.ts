@@ -3,7 +3,7 @@ import { cacheCheckConnection } from "../infrastructure/cache/cache-provider.js"
 import { otpStore } from "../infrastructure/cache/otp-store.js";
 import { evaluateSend, evaluateVerify, OTP_POLICY } from "../infrastructure/auth/otp-policy.js";
 import { SendOtpDto } from "../schemas/auth/request/send-otp.schema.js";
-import { BadRequestError, TooManyRequestsError, UnauthorizedError } from "../utils/app-error.js";
+import { BadRequestError, TooManyRequestsError, UnauthorizedError } from "@car-repair/common";
 import { isMobileNumber } from "../utils/app.util.js";
 import { VerifyOtpDto } from "../schemas/auth/request/verify-otp.schema.js";
 import { userService } from "./user.service.js";
@@ -22,7 +22,7 @@ import {
   RMQ_P_RK_ROLE_PERMISSION_DELETE,
 } from "../infrastructure/rabbitmq/config/rmq-config.js";
 import { GetManyQuery } from "../schemas/common/get-many-request.schema.js";
-import { buildFindManyArgs } from "../utils/prisma.util.js";
+import { buildFindManyArgs } from "@car-repair/data";
 import { RolePermissionDto } from "../schemas/auth/reply/role-permission.schema.js";
 import { PermissionReferenceDto } from "../schemas/auth/reply/permission.schema.js";
 import { SyncRolePermissions } from "../schemas/auth/request/sync-role-permissions.schema.js";
@@ -306,7 +306,7 @@ async function publishOwnPermissions(list: PermissionsSyncEvent): Promise<void> 
 }
 
 function getRolePermissions(query: GetManyQuery<"RolePermission">): Promise<RolePermissionDto[]> {
-  const criteria = buildFindManyArgs<"RolePermission">(query);
+  const criteria = buildFindManyArgs(query) as Parameters<typeof rolePermissionRepository.findMany>[0];
   return rolePermissionRepository.findMany(criteria);
 }
 

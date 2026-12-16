@@ -1,5 +1,5 @@
 import { Channel, AmqpConnectionManager } from "amqp-connection-manager";
-import { BadRequestError } from "../../../utils/app-error.js";
+import { BadRequestError } from "@car-repair/common";
 
 export type EventHandler = (
   queue: string,

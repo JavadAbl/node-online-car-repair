@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { CreateServiceDto } from '../dto/request/create-service.dto';
 import { ServiceDto } from '../dto/response/service.dto';
-import { GetManyQueryType } from 'src/common/dto/reqest/get-many-query';
+import type { GetManyQueryType } from 'src/common/dto/reqest/get-many-query';
 import { ServiceRepository } from '../repository/service.repository';
-import { buildFindManyArgs } from 'src/common/utils/prisma-util';
+import { buildFindManyArgs } from '@car-repair/data';
 import { plainToInstance } from 'class-transformer';
 import { UpdateServiceDto } from '../dto/request/update-service.dto';
 import { RabbitMQPublisher } from 'src/infrastructure-modules/rmq-module/rmq-publisher.service';

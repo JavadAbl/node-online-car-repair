@@ -1,5 +1,5 @@
 {
-  "name": "project-auth-app",
+  "name": "@car-repair/notification",
   "version": "1.0.0",
   "description": "Authentication microservice with JWT, RBAC and claims hierarchy management",
   "main": "src/index.ts",
@@ -9,14 +9,15 @@
     "dev": "tsx --watch src/index.ts",
     "dev:check": "tsc --noEmit && tsx --watch src/index.ts",
     "start": "node dist/index.js",
-    "test": "jest",
-    "test:watch": "jest --watch",
+    "test": "jest --passWithNoTests",
+    "test:watch": "jest --watch --passWithNoTests",
     "lint": "eslint src --ext .ts",
     "lint:fix": "eslint src --ext .ts --fix",
     "prettier": "prettier --write src",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:studio": "prisma studio"
+    "prisma:studio": "prisma studio",
+    "prisma:push": "prisma db push --accept-data-loss"
   },
   "keywords": [
     "authentication",
@@ -30,8 +31,8 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
-    "@prisma/adapter-mariadb": "^7.2.0",
-    "@prisma/client": "^7.2.0",
+    "@prisma/adapter-mariadb": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "amqp-connection-manager": "^5.0.0",
     "amqplib": "^0.10.9",
     "bee-queue": "^2.0.0",
@@ -41,7 +42,9 @@
     "nodemailer": "^7.0.12",
     "poolifier": "^5.1.7",
     "reflect-metadata": "^0.2.2",
-    "prisma": "^7.2.0"
+    "prisma": "^7.10.1",
+    "@car-repair/common": "*",
+    "@car-repair/config": "*"
   },
   "devDependencies": {
     "@tsconfig/node24": "^24.0.3",

@@ -1,5 +1,6 @@
-import dotenv from "dotenv";
-dotenv.config();
+import { loadEnv } from "@car-repair/config";
+
+loadEnv();
 
 export const appConfig = {
   NODE_ENV: process.env.NODE_ENV,

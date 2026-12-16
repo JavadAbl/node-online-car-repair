@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { UpdateCustomerDto } from '../dto/request/update-customer.dto';
 import { CustomerDto } from '../dto/response/customer.dto';
-import { GetManyQueryType } from 'src/common/contract/query/get-many-query';
-import { buildFindManyArgs } from 'src/common/utils/prisma-util';
+import type { GetManyQueryType } from 'src/common/contract/query/get-many-query';
+import { buildFindManyArgs } from '@car-repair/data';
 import { CustomerRepository } from '../repository/customer.repository';
 import { plainToInstance } from 'class-transformer';
 import {

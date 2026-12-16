@@ -4,7 +4,7 @@ import { startDatabase } from "./infrastructure/database/prisma-provider.js";
 import { startRmq, stopRmq } from "./infrastructure/rabbitmq/rmq.provider.js";
 import { startHttpServer } from "./server.js";
 import { collectedRoutePermissions } from "./plugins/auth.plugin.js";
-import { derivePermissionList } from "./infrastructure/auth/auth-utils.js";
+import { derivePermissionList } from "@car-repair/common";
 import { authService } from "./services/auth.service.js";
 import { seedService } from "./services/seed.service.js";
 

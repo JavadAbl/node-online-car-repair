@@ -1,1 +1,1 @@
-export const PUBLIC_KEY = 'isPublic';
+export { PUBLIC_KEY } from '@car-repair/nest';

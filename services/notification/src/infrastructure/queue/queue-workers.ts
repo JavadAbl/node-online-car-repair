@@ -1,5 +1,5 @@
 import Queue from "bee-queue";
-import { pause } from "../../utils/app.util.js";
+import { pause } from "@car-repair/common";
 import { queueEmailVerification, queueEmailWelcome } from "./queue-provider.js";
 import { queueEmailVerificationHandler, queueEmailWelcomeHandler } from "./queue-handlers.js";
 

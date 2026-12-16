@@ -2,9 +2,9 @@ import { prisma } from "../infrastructure/database/prisma-provider.js";
 import { GetManyQuery } from "../schemas/common/get-many-request.schema.js";
 import { CreatePayment } from "../schemas/payment/request/create-payment-schema.js";
 import { UpdatePayment } from "../schemas/payment/request/update-payment-schema.js";
-import { buildFindManyArgs } from "../utils/prisma.util.js";
+import { buildFindManyArgs } from "@car-repair/data";
 import { FactorStatus, PaymentStatus } from "../infrastructure/database/generated/prisma/enums.js";
-import { NotFoundError } from "../utils/app.error.js";
+import { NotFoundError } from "@car-repair/common";
 
 function getMany(query: GetManyQuery<"Payment">) {
   const predicate = buildFindManyArgs(query, { searchableFields: ["transactionId"] });

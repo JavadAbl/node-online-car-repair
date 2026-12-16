@@ -11,7 +11,8 @@ import {
   HttpStatus,
   ParseIntPipe,
 } from '@nestjs/common';
-import { GetManyQuery, GetManyQueryType } from 'src/common/dto/reqest/get-many-query';
+import { GetManyQuery } from '@car-repair/nest';
+import type { GetManyQueryType } from 'src/common/dto/reqest/get-many-query';
 import { ServiceEntityService } from '../services/service-entity.service';
 import { CreateServiceDto } from '../dto/request/create-service.dto';
 import { ServiceDto } from '../dto/response/service.dto';

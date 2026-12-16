@@ -16,7 +16,7 @@
 import fp from "fastify-plugin";
 import { FastifyPluginAsync, FastifyReply, FastifyRequest } from "fastify";
 import { StatusCodes } from "http-status-codes";
-import { covers, parseClaims } from "../infrastructure/auth/auth-utils.js";
+import { covers, parseClaims } from "@car-repair/common";
 import { Role } from "../infrastructure/database/generated/prisma/enums.js";
 import { rolePermissionRepository } from "../infrastructure/database/Repository/role-permission.repository.js";
 import { userPermissionRepository } from "../infrastructure/database/Repository/user-permission.repository.js";

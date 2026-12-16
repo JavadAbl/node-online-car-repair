@@ -1,0 +1,36 @@
+{
+  "name": "node-online-car-repair",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack online car repair platform (microservices monorepo)",
+  "license": "UNLICENSED",
+  "workspaces": [
+    "client",
+    "services/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "npm@11.19.0",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "prisma:generate": "turbo run prisma:generate",
+    "infra:up": "docker compose -f compose.local.yaml up -d",
+    "infra:down": "docker compose -f compose.local.yaml down",
+    "env:local": "node scripts/prepare-env.mjs local",
+    "env:prod": "node scripts/prepare-env.mjs prod",
+    "dev:local": "node scripts/dev-local.mjs",
+    "compose:dev": "docker compose -f compose.dev.yaml up --build",
+    "compose:dev:down": "docker compose -f compose.dev.yaml down",
+    "compose:prod": "docker compose -f compose.prod.yaml up -d --build",
+    "compose:prod:down": "docker compose -f compose.prod.yaml down"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.16"
+  }
+}

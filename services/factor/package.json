@@ -1,5 +1,5 @@
 {
-  "name": "project-auth-app",
+  "name": "@car-repair/factor",
   "version": "1.0.0",
   "description": "Authentication microservice with JWT, RBAC and claims hierarchy management",
   "keywords": [
@@ -25,13 +25,14 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
     "start": "node dist/index.js",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "typecheck": "tsc --noEmit"
+    "test": "jest --passWithNoTests",
+    "test:watch": "jest --watch --passWithNoTests",
+    "typecheck": "tsc --noEmit",
+    "prisma:push": "prisma db push --accept-data-loss"
   },
   "dependencies": {
-    "@prisma/adapter-mariadb": "^7.3.0",
-    "@prisma/client": "^7.3.0",
+    "@prisma/adapter-mariadb": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "amqp-connection-manager": "^5.0.0",
     "bee-queue": "^2.0.0",
     "dotenv": "^17.2.3",
@@ -42,7 +43,10 @@
     "rate-limiter-flexible": "^9.0.1",
     "reflect-metadata": "^0.2.2",
     "zod": "^4.3.6",
-    "prisma": "^7.3.0"
+    "prisma": "^7.10.1",
+    "@car-repair/common": "*",
+    "@car-repair/config": "*",
+    "@car-repair/data": "*"
   },
   "devDependencies": {
     "@tsconfig/node24": "^24.0.4",

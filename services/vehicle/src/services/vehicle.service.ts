@@ -5,7 +5,7 @@ import { GetManyQuery } from "../schemas/common/get-many-request.schema.js";
 import { VehicleDto } from "../schemas/vehicle/reply/vehicle.schema.js";
 import { CreateVehicle } from "../schemas/vehicle/request/create-vehicle.schema.js";
 import { UpdateVehicle } from "../schemas/vehicle/request/update-vehicle.schema.js";
-import { buildFindManyArgs } from "../utils/prisma.utils.js";
+import { buildFindManyArgs } from "@car-repair/data";
 
 export class VehicleService {
   async getMany(query: GetManyQuery<"Vehicle">): Promise<GetManyReply<VehicleDto>> {

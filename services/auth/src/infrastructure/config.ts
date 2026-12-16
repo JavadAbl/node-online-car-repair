@@ -1,5 +1,6 @@
-import dotenv from "dotenv";
-dotenv.config();
+import { loadEnv, validateConfig as validateEnv } from "@car-repair/config";
+
+loadEnv();
 
 export const config = {
   NODE_ENV: process.env.NODE_ENV || "development",
@@ -29,13 +30,7 @@ export const config = {
 const OPTIONAL_CONFIG_KEYS = new Set(["OTP_FIXED_CODE", "SEED_ADMIN_MOBILE"]);
 
 export function validateConfig() {
-  for (const [key, value] of Object.entries(config)) {
-    if (OPTIONAL_CONFIG_KEYS.has(key)) continue;
-    if (!value) {
-      console.error(`❌ Error: Environment variable "${key}" is missing or empty.`);
-      process.exit(1);
-    }
-  }
+  validateEnv(config, OPTIONAL_CONFIG_KEYS);
 }
 
 export const isDev = config.NODE_ENV.toLocaleLowerCase() === "development";

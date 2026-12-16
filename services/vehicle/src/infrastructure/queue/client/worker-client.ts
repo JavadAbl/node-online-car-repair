@@ -1,4 +1,4 @@
-import { pause } from "../../../utils/app.utils.js";
+import { pause } from "@car-repair/common";
 import Queue from "bee-queue";
 
 class WorkerClient {

@@ -11,8 +11,8 @@ import { AddUserPermissionDto } from "../schemas/user/request/add-user-permissio
 import { DeleteUserPermissionDto } from "../schemas/user/request/delete-user-permission.schema.js";
 import { SetUserRoleDto } from "../schemas/user/request/set-user-role.schema.js";
 import { SyncUserPermissionsDto } from "../schemas/user/request/sync-user-permissions.schema.js";
-import { buildFindManyArgs } from "../utils/prisma.util.js";
-import { BadRequestError } from "../utils/app-error.js";
+import { buildFindManyArgs } from "@car-repair/data";
+import { BadRequestError } from "@car-repair/common";
 
 type UserRef = { id: number; role: Role };
 

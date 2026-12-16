@@ -1,0 +1,37 @@
+# syntax=docker/dockerfile:1
+# Development image for the customer service (see compose.dev.yaml).
+# Built from the repository root context (monorepo workspace); dependencies are
+# installed into the image so no host node_modules bind mount is needed.
+
+FROM node:24-alpine
+WORKDIR /app
+
+COPY package.json ./package.json
+COPY package-lock.json ./package-lock.json
+COPY turbo.json ./turbo.json
+COPY tsconfig.base.json ./tsconfig.base.json
+COPY client/package.json ./client/package.json
+COPY packages/common/package.json ./packages/common/package.json
+COPY packages/config/package.json ./packages/config/package.json
+COPY packages/data/package.json ./packages/data/package.json
+COPY packages/nest/package.json ./packages/nest/package.json
+COPY services/auth/package.json ./services/auth/package.json
+COPY services/customer/package.json ./services/customer/package.json
+COPY services/product/package.json ./services/product/package.json
+COPY services/factor/package.json ./services/factor/package.json
+COPY services/vehicle/package.json ./services/vehicle/package.json
+COPY services/notification/package.json ./services/notification/package.json
+COPY services/gateway/package.json ./services/gateway/package.json
+
+RUN npm ci --no-audit --no-fund
+
+COPY . .
+
+# Build the shared workspace packages (and this service's local deps) once.
+RUN npx turbo run build --filter=@car-repair/customer^...
+
+WORKDIR /app/services/customer
+EXPOSE 3023
+
+# Source is bind-mounted at /app/services/customer/src by compose.dev.yaml.
+CMD ["sh", "-c", "npx prisma generate && npx prisma db push --accept-data-loss && exec npm run dev"]

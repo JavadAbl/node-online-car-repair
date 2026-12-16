@@ -13,7 +13,8 @@ import {
 import { CustomerService } from '../services/customer.service';
 import { UpdateCustomerDto } from '../dto/request/update-customer.dto';
 import { CustomerDto } from '../dto/response/customer.dto';
-import { GetManyQuery, GetManyQueryType } from 'src/common/contract/query/get-many-query';
+import { GetManyQuery } from '@car-repair/nest';
+import type { GetManyQueryType } from 'src/common/contract/query/get-many-query';
 import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
 import { RMQ_EXCHANGE } from 'src/infrastructure-modules/rmq-module/config/rmq.config';
 

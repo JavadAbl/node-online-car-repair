@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { CreateTechnicianDto } from '../dto/request/create-technician.dto';
 import { UpdateTechnicianDto } from '../dto/request/update-technician.dto';
 import { TechnicianDto } from '../dto/response/technician.dto';
-import { GetManyQueryType } from 'src/common/dto/reqest/get-many-query';
+import type { GetManyQueryType } from 'src/common/dto/reqest/get-many-query';
 import { TechnicianRepository } from '../repository/technician.repository';
-import { buildFindManyArgs } from 'src/common/utils/prisma-util';
+import { buildFindManyArgs } from '@car-repair/data';
 import { plainToInstance } from 'class-transformer';
 import { RabbitMQPublisher } from 'src/infrastructure-modules/rmq-module/rmq-publisher.service';
 import {

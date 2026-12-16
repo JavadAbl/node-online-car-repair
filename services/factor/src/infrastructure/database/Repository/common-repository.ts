@@ -1,4 +1,4 @@
-import { ConflictError, NotFoundError } from "../../../utils/app.error.js";
+import { ConflictError, NotFoundError } from "@car-repair/common";
 import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../prisma-provider.js";
 

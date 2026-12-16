@@ -1,5 +1,5 @@
 import Queue from "bee-queue";
-import { pause } from "../../../utils/app.utils.js";
+import { pause } from "@car-repair/common";
 
 class WorkerClient {
   register(queue: Queue, handler: (job: Queue.Job<any>) => any, concurrency = 1, delay = 1000) {

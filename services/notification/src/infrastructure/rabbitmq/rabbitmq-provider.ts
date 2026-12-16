@@ -1,6 +1,6 @@
 import amqp, { AmqpConnectionManager, Channel, ChannelWrapper } from "amqp-connection-manager";
 import { config } from "../app-config.js";
-import { pause } from "../../utils/app.util.js";
+import { pause } from "@car-repair/common";
 import { rmqSetupConsumers } from "./rabbitmq-consumers.js";
 import { rmqSetup } from "./rabbitmq-setup.js";
 

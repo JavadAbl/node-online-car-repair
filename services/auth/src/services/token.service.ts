@@ -1,7 +1,7 @@
 import jwt, { SignOptions, JwtPayload } from "jsonwebtoken";
 import { randomUUID } from "crypto";
 import { config } from "../infrastructure/config.js";
-import { UnauthorizedError } from "../utils/app-error.js";
+import { UnauthorizedError } from "@car-repair/common";
 
 export const tokenService = {
   generateAccessToken,

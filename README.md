@@ -48,13 +48,64 @@ NestJS, Express.js, Fastify, Next.js, React, TypeScript, RabbitMQ, Redis, Prisma
 
 ---
 
-## Running with Docker Compose
+## Repository layout (npm workspaces + Turborepo)
 
-```bash
-docker compose up --build
+```
+client/        Next.js app                      @car-repair/client
+services/      gateway + 6 microservices        @car-repair/{auth,customer,product,factor,vehicle,notification,gateway}
+packages/      shared workspace packages        @car-repair/{common,config,data,nest}
+scripts/       dev/ env helper scripts
 ```
 
-Nginx is the single public entry point on port **80**: it routes the microservice API prefixes to the gateway and everything else to the Next.js client, so the browser talks to one origin (no CORS).
+One root `package-lock.json`, one `npm ci` at the root, and `turbo` orchestrates
+per-workspace scripts (`build`, `typecheck`, `test`, `prisma:generate`, `dev`).
+
+```bash
+npm ci
+npm run build            # builds packages/* first, then every service + client
+npm run prisma:generate  # regenerate service-local Prisma clients
+npm run typecheck
+npm test
+```
+
+## Three ways to run the stack
+
+| Workflow | Compose file | App code runs | Dependencies (MySQL, Redis, RabbitMQ) run |
+| --- | --- | --- | --- |
+| Local dev | `compose.local.yaml` | natively on your machine (`npm run dev:local`) | in Docker |
+| Docker dev | `compose.dev.yaml` | in Docker (`Dockerfile.dev`, hot reload) | in Docker |
+| Docker prod | `compose.prod.yaml` | in Docker (`Dockerfile.prod`, compiled) | in Docker |
+
+### 1. Local dev — apps on the host, dependencies in Docker
+
+```bash
+npm ci
+npm run env:local          # copies .env.local.example -> .env / services/*/.env / client/.env
+npm run infra:up           # docker compose -f compose.local.yaml up -d (MySQL :3306, Redis :6379, RabbitMQ :5672/:15672)
+npm run prisma:generate
+npm run dev:local          # all services natively + client on :3001 (gateway stays on :3000)
+```
+
+* The native processes read the gitignored `services/*/.env` and `client/.env`
+  created from the `.env.local.example` templates (hosts `127.0.0.1` / `localhost`).
+* `client/.env` points `NEXT_PUBLIC_API_BASE_URL` at `http://localhost:3000/`
+  (gateway), so the browser talks to the gateway cross-origin (CORS is open).
+* Run Prisma schema sync per service with `npm run prisma:push -w @car-repair/<svc>`
+  after the infra is up.
+
+### 2. Docker dev — apps + dependencies in Docker (hot reload)
+
+```bash
+docker compose -f compose.dev.yaml up --build
+```
+
+* Each service builds from `services/<svc>/Dockerfile.dev` (root context), installs
+  workspace deps with `npm ci`, builds the shared `packages/*`, and runs
+  `npm run dev` with `src/` bind-mounted for hot reload.
+* Reads the committed `services/*/.env.docker.example` files (container service
+  names, `0.0.0.0` binds) — no env copy needed. No host `node_modules` is mounted.
+* Nginx is the single public entry point on port **80**: it routes the microservice
+  API prefixes to the gateway and everything else to the Next.js client.
 
 | URL | What |
 | --- | --- |
@@ -65,29 +116,40 @@ Nginx is the single public entry point on port **80**: it routes the microservic
 | http://localhost:8082 | phpMyAdmin |
 | http://localhost:8083 | Dozzle (container logs) |
 
-Development notes:
-
-* All Node containers (services + client) keep `node_modules` in per-service named volumes (`<service>_node_modules`) — installed once on first boot by Linux npm inside the container, surviving rebuilds and `up`/`down`. Host (e.g. Windows) `node_modules` never leak into the Linux containers, and bind-mounted source keeps hot reload working.
-* After editing a service's `package.json`, run `docker compose up -d --build <service>` so the image picks it up; the boot `npm install` then syncs the volume. To reset one service's dependencies: `docker volume rm node-microservice-ecommerce_<service>_node_modules` (careful: `docker compose down -v` also deletes `mysql_data`/`rabbitmq_data`).
-* The browser-facing API address is injected as `NEXT_PUBLIC_API_BASE_URL=/` (same-origin relative) in `compose.yaml`; a local `client/.env` cannot override it inside the container.
+* The browser-facing API address is injected as `NEXT_PUBLIC_API_BASE_URL=/`
+  (same-origin relative) in `compose.dev.yaml`.
+* After editing a service's `package.json`, run
+  `docker compose -f compose.dev.yaml up -d --build <service>` so the image
+  picks up the new dependency graph.
 * The dev stack intentionally serves plain **HTTP**.
 
-### Production
+### 3. Docker prod — apps + dependencies in Docker (compiled)
 
 ```bash
-docker compose -f "compose prod.yaml" up -d --build
+npm run env:prod           # copies .env.prod.example -> .env / services/*/.env.prod (edit secrets!)
+docker compose -f compose.prod.yaml up -d --build
 ```
 
-Every service builds from its `Dockerfile.prod`: a multi-stage image that installs dependencies, generates the Prisma client, compiles TypeScript (`tsc` / `nest build` / `next build`), prunes dev dependencies, and runs the compiled output as the non-root `node` user — no bind mounts, no dev servers, no dev utilities (phpMyAdmin/Dozzle are dev-only).
-
-Before the first prod `up`:
-
-1. Create the gitignored `services/*/.env.docker` files (real secrets — structure documented in `services/*/.env.example`).
-2. Optionally set infra credentials via a root `.env` or shell: `MYSQL_ROOT_PASSWORD`, `REDIS_PASSWORD`, `RABBITMQ_USER`, `RABBITMQ_PASS` (defaults match the dev stack so it boots as-is).
+Every service builds from `services/<svc>/Dockerfile.prod`: a multi-stage image
+that installs workspace dependencies, generates the Prisma client, compiles the
+target and its workspace packages via Turbo, prunes dev dependencies, and runs
+the compiled output as the non-root `node` user — no bind mounts, no dev servers,
+no dev utilities (phpMyAdmin/Dozzle are dev-only).
 
 Production notes:
 
-* The prod project is named `node-microservice-ecommerce-prod`, so it can coexist with the dev stack on the same host (separate volumes/networks).
-* The client is built with a RELATIVE API base (`NEXT_PUBLIC_API_BASE_URL=/`): nginx is the single origin and TLS terminates at the edge in front of it, so the same client image works on any domain — changing the domain later requires NO rebuild. (Pass the build arg only for split-origin deployments, where the API lives on a different origin than the pages.)
-* Services sync their schema at boot with `prisma db push --accept-data-loss` (the repo has no committed migrations yet). For real production data, adopt `prisma migrate` and switch the boot command to `prisma migrate deploy`.
-* HTTPS: TLS terminates at the edge (cloud load balancer / host nginx / Caddy) which forwards to the stack's nginx over plain HTTP; the containers themselves stay HTTP-only behind it.
+* Per-service secrets live in the gitignored `services/*/.env.prod` files created
+  from the `.env.prod.example` templates; infra credentials come from the root
+  `.env` (`MYSQL_ROOT_PASSWORD`, `REDIS_PASSWORD`, `RABBITMQ_USER`, `RABBITMQ_PASS`).
+* The prod project is named `node-microservice-ecommerce-prod`, so it can coexist
+  with the dev stacks on the same host (separate volumes/networks).
+* The client is built with a RELATIVE API base (`NEXT_PUBLIC_API_BASE_URL=/`):
+  nginx is the single origin and TLS terminates at the edge in front of it, so
+  the same client image works on any domain — changing the domain later requires
+  NO rebuild. (Pass the build arg only for split-origin deployments.)
+* Services sync their schema at boot with `prisma db push --accept-data-loss`
+  (the repo has no committed migrations yet). For real production data, adopt
+  `prisma migrate` and switch the boot command to `prisma migrate deploy`.
+* HTTPS: TLS terminates at the edge (cloud load balancer / host nginx / Caddy)
+  which forwards to the stack's nginx over plain HTTP; the containers themselves
+  stay HTTP-only behind it.

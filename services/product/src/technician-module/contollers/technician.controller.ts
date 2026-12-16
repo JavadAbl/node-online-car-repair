@@ -14,7 +14,8 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { TechnicianService } from '../services/technician.service';
-import { GetManyQuery, GetManyQueryType } from 'src/common/dto/reqest/get-many-query';
+import { GetManyQuery } from '@car-repair/nest';
+import type { GetManyQueryType } from 'src/common/dto/reqest/get-many-query';
 import { CreateTechnicianDto } from '../dto/request/create-technician.dto';
 import { UpdateTechnicianDto } from '../dto/request/update-technician.dto';
 import { TechnicianDto } from '../dto/response/technician.dto';

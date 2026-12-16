@@ -3,12 +3,12 @@ import { FactorItem, ServiceReference } from "../infrastructure/database/generat
 import { GetManyQuery } from "../schemas/common/get-many-request.schema.js";
 import { CreateFactor } from "../schemas/factor/request/create-factor-schema.js";
 import { UpdateFactor } from "../schemas/factor/request/update-factor-schema.js";
-import { AppError, NotFoundError } from "../utils/app.error.js";
+import { AppError, NotFoundError } from "@car-repair/common";
 import { generateFactorNumber, percentOf } from "../utils/app.utils.js";
 import { FactorDto } from "../schemas/factor/response/factor.schema.js";
 import { serviceRep } from "../infrastructure/database/Repository/service.repository.js";
 import { factorRep } from "../infrastructure/database/Repository/factor.repository.js";
-import { buildFindManyArgs } from "../utils/prisma.util.js";
+import { buildFindManyArgs } from "@car-repair/data";
 import { customerRep } from "../infrastructure/database/Repository/customer.repository.js";
 
 // Returns the raw page of Factor rows (same contract as payment-service);

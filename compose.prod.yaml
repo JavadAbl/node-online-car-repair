@@ -1,0 +1,235 @@
+# Production: every app and dependency runs in Docker with compiled,
+# pruned, non-root images and no bind mounts.
+#
+# Before the first 'up':
+#   cp .env.prod.example .env                      # infra credentials
+#   cp services/<svc>/.env.prod.example services/<svc>/.env.prod   # per service
+#
+#   docker compose -f compose.prod.yaml up -d --build
+
+name: node-microservice-ecommerce-prod
+
+services:
+  # --- INFRASTRUCTURE ---
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    command: ["redis-server", "--loglevel", "warning", "--requirepass", "${REDIS_PASSWORD:-redis_dev_pass}"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - app_network
+
+  mysql:
+    image: mysql:8.0.36
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_dev_pass}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root_dev_pass}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app_network
+
+  rabbitmq:
+    image: rabbitmq:4.0-alpine
+    hostname: rabbitmq-host
+    restart: always
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-app_user}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-app_password}
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_running"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app_network
+
+  # --- MICROSERVICES (compiled, pruned, non-root) ---
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: services/auth/Dockerfile.prod
+    restart: always
+    env_file:
+      - ./services/auth/.env.prod
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - app_network
+
+  customer-service:
+    build:
+      context: .
+      dockerfile: services/customer/Dockerfile.prod
+    restart: always
+    env_file:
+      - ./services/customer/.env.prod
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - app_network
+
+  factor-service:
+    build:
+      context: .
+      dockerfile: services/factor/Dockerfile.prod
+    restart: always
+    env_file:
+      - ./services/factor/.env.prod
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - app_network
+
+  vehicle-service:
+    build:
+      context: .
+      dockerfile: services/vehicle/Dockerfile.prod
+    restart: always
+    env_file:
+      - ./services/vehicle/.env.prod
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - app_network
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: services/notification/Dockerfile.prod
+    restart: always
+    env_file:
+      - ./services/notification/.env.prod
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - app_network
+
+  product-service:
+    build:
+      context: .
+      dockerfile: services/product/Dockerfile.prod
+    restart: always
+    env_file:
+      - ./services/product/.env.prod
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - app_network
+
+  # --- GATEWAY ---
+
+  gateway:
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile.prod
+    restart: always
+    env_file:
+      - ./services/gateway/.env.prod
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      - auth-service
+      - customer-service
+      - factor-service
+      - vehicle-service
+      - notification-service
+      - product-service
+    networks:
+      - app_network
+
+  # --- CLIENT (Next.js, built once — domain-agnostic) ---
+
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile.prod
+      args:
+        # Inlined into the bundle AT BUILD TIME; default "/" is a relative
+        # base (nginx is the single public origin).
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-/}
+    restart: always
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      - gateway
+    networks:
+      - app_network
+
+  # --- NGINX (the ONLY public entry point) ---
+
+  nginx:
+    image: nginx:alpine
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+    depends_on:
+      - gateway
+      - client
+    networks:
+      - app_network
+
+volumes:
+  mysql_data:
+    driver: local
+  rabbitmq_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  app_network:
+    driver: bridge

@@ -1,15 +1,9 @@
 # syntax=docker/dockerfile:1
-# Production image for the Next.js client.
+# Production image for the Next.js client (built from repository root context).
 #
 # NOTE: NEXT_PUBLIC_* variables are inlined into the bundle AT BUILD TIME —
-# they cannot be changed after the image is built. The default below is "/"
-# (a RELATIVE base): nginx is the single public origin in every deployment
-# and TLS terminates at an edge in front of it, so the browser resolves
-# /<service>-api/* against whatever origin it loaded the page from. The
-# image is therefore domain-agnostic — changing the domain later needs NO
-# rebuild. Pass an absolute URL only for split-origin setups (API on a
-# different origin than the pages, e.g. native dev):
-#   --build-arg NEXT_PUBLIC_API_BASE_URL=http://localhost:3000/
+# they cannot be changed after the image is built. Default "/" is a relative
+# base (nginx is the single public origin).
 
 # ---- build ----
 FROM node:24-alpine AS build
@@ -19,21 +13,39 @@ ARG NEXT_PUBLIC_API_BASE_URL=/
 ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL
 ENV NEXT_TELEMETRY_DISABLED=1
 
-COPY package*.json ./
-RUN npm install --no-audit --no-fund
+COPY package.json ./package.json
+COPY package-lock.json ./package-lock.json
+COPY turbo.json ./turbo.json
+COPY tsconfig.base.json ./tsconfig.base.json
+COPY client/package.json ./client/package.json
+COPY packages/common/package.json ./packages/common/package.json
+COPY packages/config/package.json ./packages/config/package.json
+COPY packages/data/package.json ./packages/data/package.json
+COPY packages/nest/package.json ./packages/nest/package.json
+COPY services/auth/package.json ./services/auth/package.json
+COPY services/customer/package.json ./services/customer/package.json
+COPY services/product/package.json ./services/product/package.json
+COPY services/factor/package.json ./services/factor/package.json
+COPY services/vehicle/package.json ./services/vehicle/package.json
+COPY services/notification/package.json ./services/notification/package.json
+COPY services/gateway/package.json ./services/gateway/package.json
+
+RUN npm ci --no-audit --no-fund
 
 COPY . .
-RUN npm run build && npm prune --omit=dev
+RUN npx turbo run build --filter=@car-repair/client... && npm prune --omit=dev
 
 # ---- runtime ----
 FROM node:24-alpine
-WORKDIR /app
+WORKDIR /app/client
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/.next ./.next
-COPY --from=build /app/package.json ./
+COPY --from=build /app/package.json /app/package-lock.json /app/
+COPY --from=build /app/node_modules /app/node_modules
+COPY --from=build /app/packages /app/packages
+COPY --from=build /app/client/.next ./.next
+COPY --from=build /app/client/package.json ./
 
 USER node
 EXPOSE 3000

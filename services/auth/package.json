@@ -1,5 +1,5 @@
 {
-  "name": "project-auth-app",
+  "name": "@car-repair/auth",
   "version": "1.0.0",
   "description": "Authentication microservice with JWT, RBAC and claims hierarchy management",
   "keywords": [
@@ -25,13 +25,14 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
     "start": "node dist/index.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prisma:push": "prisma db push --accept-data-loss"
   },
   "dependencies": {
     "@fastify/jwt": "^10.0.0",
     "@fastify/swagger": "^9.6.1",
     "@fastify/swagger-ui": "^5.2.5",
-    "@prisma/adapter-mariadb": "^7.3.0",
+    "@prisma/adapter-mariadb": "^7.10.1",
     "@sinclair/typebox": "^0.34.48",
     "amqp-connection-manager": "^5.0.0",
     "dotenv": "^17.2.3",
@@ -39,9 +40,12 @@
     "fastify-plugin": "^5.0.1",
     "http-status-codes": "^2.3.0",
     "jsonwebtoken": "^9.0.3",
-    "prisma": "^7.3.0",
+    "prisma": "^7.10.1",
     "redis": "^5.11.0",
-    "@prisma/client": "^7.10.0"
+    "@prisma/client": "^7.10.1",
+    "@car-repair/common": "*",
+    "@car-repair/config": "*",
+    "@car-repair/data": "*"
   },
   "devDependencies": {
     "@tsconfig/node24": "^24.0.3",

@@ -9,7 +9,7 @@ import { Factor } from "../schemas/rpc-schemas/factor/factor.schema.js";
 import { VehicleServiceDto } from "../schemas/vehicle-service/reply/vehicle-service.schema.js";
 import { CreateVehicleService } from "../schemas/vehicle-service/request/create-vehicle-service.schema.js";
 import { UpdateVehicleService } from "../schemas/vehicle-service/request/update-vehicle-service.schema.js";
-import { buildFindManyArgs } from "../utils/prisma.utils.js";
+import { buildFindManyArgs } from "@car-repair/data";
 
 export class VehicleServiceEntityService {
   private vehicleServiceRep: VehicleServiceRepository;

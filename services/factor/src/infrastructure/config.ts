@@ -1,5 +1,6 @@
-import dotenv from "dotenv";
-dotenv.config();
+import { loadEnv, validateConfig as validateEnv } from "@car-repair/config";
+
+loadEnv();
 
 export const config = {
   NODE_ENV: process.env.NODE_ENV || "development",
@@ -17,12 +18,7 @@ export const config = {
 };
 
 export function validateConfig() {
-  for (const [key, value] of Object.entries(config)) {
-    if (!value) {
-      console.error(`❌ Error: Environment variable "${key}" is missing or empty.`);
-      process.exit(1);
-    }
-  }
+  validateEnv(config);
 }
 
 export const isDev = config.NODE_ENV.toLocaleLowerCase() === "development";
