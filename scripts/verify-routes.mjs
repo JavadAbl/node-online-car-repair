@@ -84,13 +84,22 @@ function scanNestService(serviceDir) {
         const re = new RegExp(`@(?:${verb})\\(\\s*(?:['"\`]([^'\`\`]*)['"\`]\\s*)?\\)`, "g");
         for (const rm of body.matchAll(re)) {
           const handlerPath = rm[1] ?? "";
-          const handlerIsPublic =
-            classIsPublic || /@Public\(\)/.test(body.slice(Math.max(0, rm.index - 200), rm.index));
+          // Look back from the route decorator for the guard decorators that
+          // sit between it and the handler (@Public() / @AuthenticatedOnly()).
+          const lookback = body.slice(Math.max(0, rm.index - 200), rm.index);
+          // The lookback must not cross the PREVIOUS handler's route
+          // decorator (e.g. @AuthenticatedOnly() on the handler above must
+          // not leak into this one) — guard marks sit between the previous
+          // verb decorator and this one.
+          const prevVerb = [...body.slice(0, rm.index).matchAll(/@(?:Get|Post|Put|Patch|Delete)\(/g)].pop();
+          const marks = prevVerb ? body.slice(prevVerb.index + prevVerb[0].length, rm.index) : lookback;
+          const handlerIsPublic = classIsPublic || /@Public\(\)/.test(marks);
+          const handlerAuthOnly = !classIsPublic && /@AuthenticatedOnly\(\)/.test(marks);
           routes.push({
             controller: className,
             method: verb.toUpperCase(),
             path: path.posix.join("/", controllerPath, handlerPath || ""),
-            guard: handlerIsPublic ? "public" : "permission",
+            guard: handlerIsPublic ? "public" : handlerAuthOnly ? "authenticatedOnly" : "permission",
           });
         }
       }

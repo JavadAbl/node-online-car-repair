@@ -1,0 +1,34 @@
+import { RabbitMQModule } from '@golevelup/nestjs-rabbitmq';
+import { Global, Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { AppConfig, ConfigType } from 'src/common/config/config.type';
+import { RMQ_EXCHANGE, RMQ_Q_PERMISSION_SYNC } from './config/rmq.config';
+import { generateQueueRetryConfig } from './rmq.utils';
+import { RabbitMQPublisher } from './rmq-publisher.service';
+import { PermissionSyncConsumer } from './consumers/permission-sync.consumer';
+
+@Global()
+@Module({
+  imports: [
+    RabbitMQModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<ConfigType>) => ({
+        uri: config.get<AppConfig>('app')!.RABBITMQ_URL,
+        exchanges: [{ name: RMQ_EXCHANGE, type: 'direct', createExchangeIfNotExists: true }],
+        queues: [generateQueueRetryConfig(RMQ_Q_PERMISSION_SYNC)],
+        connectionInitOptions: { wait: true },
+
+        channels: {
+          main: { prefetchCount: 10, default: true },
+          [RMQ_Q_PERMISSION_SYNC]: { prefetchCount: 10, default: false },
+        },
+
+        enableControllerDiscovery: true,
+      }),
+    }),
+  ],
+  providers: [RabbitMQPublisher, PermissionSyncConsumer],
+  exports: [RabbitMQPublisher, RabbitMQModule],
+})
+export class RmqModule {}
