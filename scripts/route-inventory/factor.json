@@ -1,12 +1,68 @@
 [
-  { "controller": "FactorController", "method": "GET", "path": "/factors", "guard": "permission" },
-  { "controller": "FactorController", "method": "GET", "path": "/factors/:id", "guard": "permission" },
-  { "controller": "FactorController", "method": "POST", "path": "/factors", "guard": "permission" },
-  { "controller": "FactorController", "method": "PUT", "path": "/factors/:id", "guard": "permission" },
-  { "controller": "FactorController", "method": "DELETE", "path": "/factors/:id", "guard": "permission" },
-  { "controller": "PaymentController", "method": "GET", "path": "/payments", "guard": "permission" },
-  { "controller": "PaymentController", "method": "GET", "path": "/payments/:id", "guard": "permission" },
-  { "controller": "PaymentController", "method": "POST", "path": "/payments", "guard": "permission" },
-  { "controller": "PaymentController", "method": "PUT", "path": "/payments/:id", "guard": "permission" },
-  { "controller": "PaymentController", "method": "DELETE", "path": "/payments/:id", "guard": "permission" }
+  {
+    "controller": "FactorController",
+    "method": "GET",
+    "path": "/factors",
+    "guard": "permission"
+  },
+  {
+    "controller": "FactorController",
+    "method": "POST",
+    "path": "/factors",
+    "guard": "permission"
+  },
+  {
+    "controller": "FactorController",
+    "method": "DELETE",
+    "path": "/factors/:id",
+    "guard": "permission"
+  },
+  {
+    "controller": "FactorController",
+    "method": "GET",
+    "path": "/factors/:id",
+    "guard": "permission"
+  },
+  {
+    "controller": "FactorController",
+    "method": "PUT",
+    "path": "/factors/:id",
+    "guard": "permission"
+  },
+  {
+    "controller": "HealthController",
+    "method": "GET",
+    "path": "/health",
+    "guard": "public"
+  },
+  {
+    "controller": "PaymentController",
+    "method": "GET",
+    "path": "/payments",
+    "guard": "permission"
+  },
+  {
+    "controller": "PaymentController",
+    "method": "POST",
+    "path": "/payments",
+    "guard": "permission"
+  },
+  {
+    "controller": "PaymentController",
+    "method": "DELETE",
+    "path": "/payments/:id",
+    "guard": "permission"
+  },
+  {
+    "controller": "PaymentController",
+    "method": "GET",
+    "path": "/payments/:id",
+    "guard": "permission"
+  },
+  {
+    "controller": "PaymentController",
+    "method": "PUT",
+    "path": "/payments/:id",
+    "guard": "permission"
+  }
 ]

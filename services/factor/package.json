@@ -1,65 +1,104 @@
 {
   "name": "@car-repair/factor",
   "version": "1.0.0",
-  "description": "Authentication microservice with JWT, RBAC and claims hierarchy management",
-  "keywords": [
-    "authentication",
-    "microservice",
-    "jwt",
-    "rbac",
-    "typescript",
-    "fastify"
-  ],
-  "license": "ISC",
-  "author": "",
-  "type": "module",
-  "main": "src/index.ts",
+  "description": "Factor microservice (invoices/payments, customer+service reference mirrors, factor.create RPC)",
+  "private": true,
   "scripts": {
-    "build": "tsc",
-    "dev": "tsx --watch src/index.ts",
-    "dev:check": "tsc --noEmit && tsx --watch src/index.ts",
-    "lint": "eslint src --ext .ts",
-    "lint:fix": "eslint src --ext .ts --fix",
-    "prettier": "prettier --write src",
+    "build": "nest build",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
+    "start": "nest start",
+    "start:debug": "nest start --debug --watch",
+    "dev": "nest start --watch",
+    "start:prod": "node dist/src/main.js",
+    "test": "jest",
+    "test:cov": "jest --coverage",
+    "test:watch": "jest --watch",
     "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate dev",
-    "prisma:studio": "prisma studio",
-    "start": "node dist/index.js",
-    "test": "jest --passWithNoTests",
-    "test:watch": "jest --watch --passWithNoTests",
     "typecheck": "tsc --noEmit",
     "prisma:push": "prisma db push --accept-data-loss"
   },
+  "keywords": [
+    "factor",
+    "invoice",
+    "payment",
+    "microservice",
+    "nestjs",
+    "rabbitmq"
+  ],
+  "author": "",
+  "license": "UNLICENSED",
   "dependencies": {
+    "@car-repair/common": "*",
+    "@car-repair/data": "*",
+    "@car-repair/nest": "*",
+    "@golevelup/nestjs-rabbitmq": "^7.1.2",
+    "@nestjs/bull": "^11.0.4",
+    "@nestjs/common": "^11.1.13",
+    "@nestjs/config": "^4.0.3",
+    "@nestjs/core": "^11.1.13",
+    "@nestjs/platform-express": "^11.1.13",
+    "@nestjs/schedule": "^6.1.1",
     "@prisma/adapter-mariadb": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "amqp-connection-manager": "^5.0.0",
-    "bee-queue": "^2.0.0",
-    "dotenv": "^17.2.3",
-    "express": "^5.2.1",
-    "helmet": "^8.1.0",
-    "http-status-codes": "^2.3.0",
-    "node-cron": "^4.2.1",
-    "rate-limiter-flexible": "^9.0.1",
+    "amqplib": "^0.10.9",
+    "bull": "^4.16.5",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.3",
+    "joi": "^18.0.2",
     "reflect-metadata": "^0.2.2",
-    "zod": "^4.3.6",
-    "prisma": "^7.10.1",
-    "@car-repair/common": "*",
-    "@car-repair/config": "*",
-    "@car-repair/data": "*"
+    "rxjs": "^7.8.1",
+    "prisma": "^7.10.1"
   },
   "devDependencies": {
-    "@tsconfig/node24": "^24.0.4",
+    "@nestjs/cli": "^11.0.0",
+    "@nestjs/schematics": "^11.0.0",
+    "@nestjs/testing": "^11.1.13",
     "@types/amqplib": "^0.10.8",
-    "@types/express": "^5.0.6",
-    "@types/http-status-codes": "^1.2.0",
+    "@types/express": "^5.0.0",
+    "@types/jest": "^30.0.0",
     "@types/node": "^24",
-    "@typescript-eslint/eslint-plugin": "^7.18.0",
-    "@typescript-eslint/parser": "^7.18.0",
-    "concurrently": "^9.2.1",
-    "eslint": "^8.57.1",
-    "prettier": "^3.8.1",
-    "tsx": "^4.21.0",
-    "typescript": "^5.9.3"
+    "eslint": "^9.18.0",
+    "jest": "^30.0.0",
+    "prettier": "^3.4.2",
+    "ts-jest": "^29.2.5",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3",
+    "@eslint/eslintrc": "^3.2.0",
+    "@eslint/js": "^9.18.0",
+    "eslint-config-prettier": "^10.0.1",
+    "eslint-plugin-prettier": "^5.2.2",
+    "globals": "^16.0.0",
+    "typescript-eslint": "^8.20.0"
+  },
+  "jest": {
+    "collectCoverageFrom": [
+      "**/*.(t|j)s"
+    ],
+    "coverageDirectory": "../coverage",
+    "moduleFileExtensions": [
+      "js",
+      "json",
+      "ts"
+    ],
+    "rootDir": "src",
+    "testEnvironment": "node",
+    "testRegex": ".*\\.spec\\.ts$",
+    "transform": {
+      "^.+\\.(t|j)s$": [
+        "ts-jest",
+        {
+          "tsconfig": "tsconfig.json"
+        }
+      ]
+    },
+    "moduleNameMapper": {
+      "^src/(.*)$": "<rootDir>/$1",
+      "^(\\.{1,2}/.*)\\.js$": "$1"
+    },
+    "transformIgnorePatterns": [
+      "/node_modules/(?!(promise-breaker)/)"
+    ]
   }
 }
