@@ -1,0 +1,38 @@
+[
+  {
+    "controller": "CustomerController",
+    "method": "GET",
+    "path": "/customers",
+    "guard": "permission"
+  },
+  {
+    "controller": "CustomerController",
+    "method": "DELETE",
+    "path": "/customers/:id",
+    "guard": "permission"
+  },
+  {
+    "controller": "CustomerController",
+    "method": "GET",
+    "path": "/customers/:id",
+    "guard": "permission"
+  },
+  {
+    "controller": "CustomerController",
+    "method": "PUT",
+    "path": "/customers/:id",
+    "guard": "permission"
+  },
+  {
+    "controller": "CustomerController",
+    "method": "GET",
+    "path": "/customers/mobile/:mobile",
+    "guard": "permission"
+  },
+  {
+    "controller": "CustomerController",
+    "method": "GET",
+    "path": "/customers/test",
+    "guard": "permission"
+  }
+]
