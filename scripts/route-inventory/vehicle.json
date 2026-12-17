@@ -1,80 +1,17 @@
 [
-  {
-    "controller": "HealthController",
-    "method": "GET",
-    "path": "/health",
-    "guard": "public"
-  },
-  {
-    "controller": "VehicleController",
-    "method": "GET",
-    "path": "/Vehicles",
-    "guard": "permission"
-  },
-  {
-    "controller": "VehicleController",
-    "method": "POST",
-    "path": "/Vehicles",
-    "guard": "permission"
-  },
-  {
-    "controller": "VehicleController",
-    "method": "DELETE",
-    "path": "/Vehicles/:id",
-    "guard": "permission"
-  },
-  {
-    "controller": "VehicleController",
-    "method": "GET",
-    "path": "/Vehicles/:id",
-    "guard": "permission"
-  },
-  {
-    "controller": "VehicleController",
-    "method": "PUT",
-    "path": "/Vehicles/:id",
-    "guard": "permission"
-  },
-  {
-    "controller": "VehicleController",
-    "method": "GET",
-    "path": "/Vehicles/CustomerVehicles",
-    "guard": "permission"
-  },
-  {
-    "controller": "VehicleServiceController",
-    "method": "GET",
-    "path": "/VehicleServices",
-    "guard": "permission"
-  },
-  {
-    "controller": "VehicleServiceController",
-    "method": "POST",
-    "path": "/VehicleServices",
-    "guard": "permission"
-  },
-  {
-    "controller": "VehicleServiceController",
-    "method": "DELETE",
-    "path": "/VehicleServices/:id",
-    "guard": "permission"
-  },
-  {
-    "controller": "VehicleServiceController",
-    "method": "GET",
-    "path": "/VehicleServices/:id",
-    "guard": "permission"
-  },
-  {
-    "controller": "VehicleServiceController",
-    "method": "PUT",
-    "path": "/VehicleServices/:id",
-    "guard": "permission"
-  },
-  {
-    "controller": "VehicleServiceController",
-    "method": "GET",
-    "path": "/VehicleServices/Vehicle/:id",
-    "guard": "permission"
-  }
+  { "controller": "VehicleController", "method": "GET", "path": "/Vehicles", "guard": "permission" },
+  { "controller": "VehicleController", "method": "GET", "path": "/Vehicles/CustomerVehicles", "guard": "permission" },
+  { "controller": "VehicleController", "method": "GET", "path": "/Vehicles/:id", "guard": "permission" },
+  { "controller": "VehicleController", "method": "POST", "path": "/Vehicles", "guard": "permission" },
+  { "controller": "VehicleController", "method": "PUT", "path": "/Vehicles/:id", "guard": "permission" },
+  { "controller": "VehicleController", "method": "DELETE", "path": "/Vehicles/:id", "guard": "permission" },
+  { "controller": "VehicleServiceController", "method": "GET", "path": "/VehicleServices", "guard": "permission" },
+  { "controller": "VehicleServiceController", "method": "GET", "path": "/VehicleServices/Vehicle/:id", "guard": "permission" },
+  { "controller": "VehicleServiceController", "method": "GET", "path": "/VehicleServices/:id", "guard": "permission" },
+  { "controller": "VehicleServiceController", "method": "POST", "path": "/VehicleServices", "guard": "permission" },
+  { "controller": "VehicleServiceController", "method": "PUT", "path": "/VehicleServices/:id", "guard": "permission" },
+  { "controller": "VehicleServiceController", "method": "DELETE", "path": "/VehicleServices/:id", "guard": "permission" },
+  { "controller": "TestController", "method": "GET", "path": "/Test/a/a/a", "guard": "public" },
+  { "controller": "TestController", "method": "GET", "path": "/Test/a", "guard": "public" },
+  { "controller": "TestController", "method": "POST", "path": "/Test", "guard": "public" }
 ]

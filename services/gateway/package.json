@@ -1,52 +1,96 @@
 {
   "name": "@car-repair/gateway",
   "version": "1.0.0",
-  "description": "Authentication microservice with JWT, RBAC and claims hierarchy management",
-  "main": "src/index.ts",
+  "description": "API gateway (JWT verification, identity-header injection, per-service proxy, swagger hub)",
   "scripts": {
-    "build": "tsc",
-    "typecheck": "tsc --noEmit",
-    "dev": "tsx --watch src/index.ts",
-    "dev:check": "tsc --noEmit && tsx --watch src/index.ts",
-    "start": "node dist/index.js",
-    "lint": "eslint src --ext .ts",
-    "lint:fix": "eslint src --ext .ts --fix",
-    "prettier": "prettier --write src"
+    "build": "nest build",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
+    "start": "nest start",
+    "start:debug": "nest start --debug --watch",
+    "dev": "nest start --watch",
+    "start:prod": "node dist/main.js",
+    "test": "jest",
+    "test:cov": "jest --coverage",
+    "test:watch": "jest --watch",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [
-    "authentication",
-    "microservice",
+    "gateway",
+    "proxy",
     "jwt",
-    "rbac",
-    "typescript",
+    "nestjs",
     "fastify"
   ],
   "author": "",
-  "license": "ISC",
-  "type": "module",
+  "license": "UNLICENSED",
   "dependencies": {
+    "@car-repair/common": "*",
+    "@car-repair/nest": "*",
     "@fastify/cors": "^11.2.0",
     "@fastify/jwt": "^10.0.0",
     "@fastify/reply-from": "^12.5.0",
     "@fastify/swagger": "^9.6.1",
     "@fastify/swagger-ui": "^5.2.5",
-    "dotenv": "^17.2.3",
-    "fastify": "^5.6.2",
-    "fastify-plugin": "^5.0.1",
-    "@car-repair/config": "*"
+    "@nestjs/common": "^11.1.13",
+    "@nestjs/config": "^4.0.3",
+    "@nestjs/core": "^11.1.13",
+    "@nestjs/platform-fastify": "^11.1.13",
+    "fastify": "^5.4.0",
+    "joi": "^18.0.2",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1"
   },
   "devDependencies": {
-    "@tsconfig/node24": "^24.0.3",
-    "@types/jsonwebtoken": "^9.0.10",
+    "@nestjs/cli": "^11.0.0",
+    "@nestjs/schematics": "^11.0.0",
+    "@nestjs/testing": "^11.1.13",
+    "@types/jest": "^30.0.0",
     "@types/node": "^24",
-    "@typescript-eslint/eslint-plugin": "^8.51.0",
-    "@typescript-eslint/parser": "^8.51.0",
-    "concurrently": "^9.2.1",
-    "eslint": "^9.39.2",
-    "jsonwebtoken": "^9.0.3",
-    "prettier": "^3.7.4",
-    "tsdown": "^0.19.0-beta.2",
-    "tsx": "^4.21.0",
-    "typescript": "^5.9.3"
+    "eslint": "^9.18.0",
+    "jest": "^30.0.0",
+    "prettier": "^3.4.2",
+    "ts-jest": "^29.2.5",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3",
+    "@eslint/eslintrc": "^3.2.0",
+    "@eslint/js": "^9.18.0",
+    "eslint-config-prettier": "^10.0.1",
+    "eslint-plugin-prettier": "^5.2.2",
+    "globals": "^16.0.0",
+    "typescript-eslint": "^8.20.0"
+  },
+  "private": true,
+  "jest": {
+    "collectCoverageFrom": [
+      "**/*.(t|j)s"
+    ],
+    "coverageDirectory": "../coverage",
+    "moduleFileExtensions": [
+      "js",
+      "json",
+      "ts"
+    ],
+    "rootDir": "src",
+    "testEnvironment": "node",
+    "testRegex": ".*\\.spec\\.ts$",
+    "transform": {
+      "^.+\\.(t|j)s$": [
+        "ts-jest",
+        {
+          "tsconfig": "tsconfig.test.json"
+        }
+      ]
+    },
+    "moduleNameMapper": {
+      "^@car-repair/data$": "<rootDir>/../../../packages/data/src/index.ts",
+      "^@car-repair/common$": "<rootDir>/../../../packages/common/src/index.ts",
+      "^@car-repair/nest$": "<rootDir>/../../../packages/nest/src/index.ts",
+      "^src/(.*)$": "<rootDir>/$1",
+      "^(\\.{1,2}/.*)\\.js$": "$1"
+    },
+    "transformIgnorePatterns": [
+      "/node_modules/(?!(promise-breaker)/)"
+    ]
   }
 }

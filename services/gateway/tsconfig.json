@@ -1,13 +1,42 @@
 {
-  "extends": "@tsconfig/node24/tsconfig.json",
   "compilerOptions": {
-    "outDir": "dist",
-    "rootDir": "src",
-    "strict": false,
-    "customConditions": ["my-package-dev"],
-    "allowJs": true,
-    "resolveJsonModule": true
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "resolvePackageJsonExports": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "declaration": true,
+    "removeComments": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "allowSyntheticDefaultImports": true,
+    "target": "ES2023",
+    "sourceMap": true,
+    "outDir": "./dist",
+    "baseUrl": "./",
+    "incremental": true,
+    "skipLibCheck": true,
+    "strictNullChecks": true,
+    "forceConsistentCasingInFileNames": true,
+    "noImplicitAny": false,
+    "strictBindCallApply": false,
+    "noFallthroughCasesInSwitch": false
   },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist", "tests"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    "scripts",
+    "test"
+  ],
+  // Hot reload inside docker: `nest start --watch` compiles with tsc's
+  // watcher, but the compose bind mount (./services/customer/src) crosses
+  // the Docker Desktop VM boundary, where file-system events from the host
+  // never reach the container — without polling, source edits only apply
+  // after a container restart. Top-level watchOptions (NOT compilerOptions —
+  // tsc rejects watchFile there with TS5023); ignored by `nest build`.
+  "watchOptions": {
+    "watchFile": "fixedPollingInterval",
+    "watchDirectory": "fixedPollingInterval",
+    "fallbackPolling": "fixedInterval"
+  }
 }
