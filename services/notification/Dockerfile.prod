@@ -49,4 +49,4 @@ EXPOSE 3026
 # so db push keeps parity with dev. NOTE: --accept-data-loss can apply
 # destructive schema changes — switch to 'npx prisma migrate deploy' once
 # migrations are adopted.
-CMD ["sh", "-c", "npx prisma db push --accept-data-loss && node dist/index.js"]
+CMD ["sh", "-c", "npx prisma db push --accept-data-loss && node dist/src/main.js"]
