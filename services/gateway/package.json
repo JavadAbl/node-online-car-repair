@@ -9,7 +9,7 @@
     "start": "nest start",
     "start:debug": "nest start --debug --watch",
     "dev": "nest start --watch",
-    "start:prod": "node dist/main.js",
+    "start:prod": "node dist/src/main.js",
     "test": "jest",
     "test:cov": "jest --coverage",
     "test:watch": "jest --watch",
