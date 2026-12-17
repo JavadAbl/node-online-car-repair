@@ -19,7 +19,7 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import { PUBLIC_KEY } from "./decorators.js";
+import { AUTHENTICATED_ONLY_KEY, PUBLIC_KEY } from "./decorators.js";
 import { covers, parseClaims, singleHeader } from "@car-repair/common";
 
 /**
@@ -55,12 +55,22 @@ export abstract class BaseAuthGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest();
 
+    // Identity-only routes (Logout, "get my own context"): any authenticated
+    // caller passes - no permission derivation, no grant lookup. Anonymous
+    // requests still fail with 401 below.
+    const authenticatedOnly = this.reflector.getAllAndOverride<boolean>(AUTHENTICATED_ONLY_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+
     // Required permission derived from names -> always in sync with the registry.
     const required = this.buildRequiredPermission(context.getClass().name, context.getHandler().name);
 
     // Authentication: identity must be present (gateway-verified).
     const userId = singleHeader(request, "x-user-id");
     if (!userId) throw new UnauthorizedException();
+
+    if (authenticatedOnly) return true;
 
     // Admin always has access to all.
     const role = singleHeader(request, "x-user-role") ?? "";

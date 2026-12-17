@@ -1,0 +1,8 @@
+[
+  {
+    "controller": "HealthController",
+    "method": "GET",
+    "path": "/health",
+    "guard": "public"
+  }
+]
