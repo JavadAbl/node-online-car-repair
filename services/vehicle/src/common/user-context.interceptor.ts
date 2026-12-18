@@ -12,6 +12,13 @@ import { type UserContext } from './user-context';
 @Injectable()
 export class UserContextInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
+    // RMQ consumers are discovered as controllers (enableControllerDiscovery),
+    // so this global interceptor also runs for RabbitMQ messages — there is
+    // no HTTP request there (switchToHttp().getRequest() is undefined) and
+    // no gateway-injected identity to parse. Skip non-HTTP contexts, same
+    // check as the base auth guard.
+    if (context.getType() !== 'http') return next.handle();
+
     const request = context.switchToHttp().getRequest<FastifyRequest & { user?: UserContext }>();
 
     const header = (key: string) => {

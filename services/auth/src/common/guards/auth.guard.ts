@@ -66,6 +66,11 @@ export class AuthGuard extends BaseAuthGuard {
   }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
+    // RMQ consumers are discovered as controllers (enableControllerDiscovery),
+    // so this global guard also runs for RabbitMQ messages — there is no
+    // HTTP request/identity there. Same check as the base class flow.
+    if (context.getType() !== 'http') return true;
+
     const request = context.switchToHttp().getRequest();
 
     // Public routes (login flow): skip the guard entirely.

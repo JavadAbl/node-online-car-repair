@@ -17,6 +17,18 @@ export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger(AllExceptionsFilter.name);
 
   catch(exception: unknown, host: ArgumentsHost) {
+    // RMQ consumers are discovered as controllers (enableControllerDiscovery),
+    // so a consumer handler throw also lands in this global filter. There is
+    // no HTTP request/response on that context — log and let the RabbitMQ
+    // layer's own error handling (nack/requeue semantics) take over.
+    if (host.getType() !== 'http') {
+      this.logger.error(
+        'Unhandled Exception (non-HTTP context)',
+        isDev && exception instanceof Error ? exception.stack : undefined,
+      );
+      return;
+    }
+
     const ctx = host.switchToHttp();
 
     // Works on BOTH Express & Fastify

@@ -103,4 +103,18 @@ describe('auth AuthGuard (merged role+user grant fallback)', () => {
     await expect(guard.canActivate(ctx)).resolves.toBe(true);
     expect(rolePermissionRep.findMany).not.toHaveBeenCalled();
   });
+
+  it('passes non-HTTP (RMQ consumer) contexts without reading a request — regression for the consumer crash', async () => {
+    await setup();
+    // PermissionSyncConsumer is discovered as a controller
+    // (enableControllerDiscovery), so this global guard also runs for
+    // RabbitMQ messages; switchToHttp().getRequest() is undefined there.
+    const rmqCtx = {
+      getType: () => 'rmq',
+      getHandler: () => ({ name: 'handlePermissionSync' }),
+      getClass: () => ({ name: 'PermissionSyncConsumer' }),
+      switchToHttp: () => ({ getRequest: () => undefined }),
+    } as unknown as ExecutionContext;
+    await expect(guard.canActivate(rmqCtx)).resolves.toBe(true);
+  });
 });
