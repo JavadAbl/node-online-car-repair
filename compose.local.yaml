@@ -10,7 +10,7 @@ name: node-microservice-ecommerce-local
 
 services:
   mysql:
-    image: mysql:8.0.36
+    image: mysql:8
     container_name: car-repair-mysql-local
     restart: always
     environment:
@@ -41,7 +41,7 @@ services:
       - app_network
 
   rabbitmq:
-    image: rabbitmq:4.0-management-alpine
+    image: rabbitmq:4-management-alpine
     container_name: car-repair-rabbitmq-local
     hostname: rabbitmq-host
     restart: always
@@ -62,7 +62,7 @@ services:
       - app_network
 
   phpmyadmin:
-    image: phpmyadmin/phpmyadmin:5.2.3
+    image: phpmyadmin/phpmyadmin:5
     container_name: car-repair-phpmyadmin-local
     restart: always
     environment:
