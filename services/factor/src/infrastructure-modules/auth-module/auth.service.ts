@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   generateActionPermissionName,
   generateControllerPermissionName,
+  SERVICE_PERMISSION,
 } from './auth.utils';
 import { RabbitMQPublisher } from '../rmq-module/rmq-publisher.service';
 import { RMQ_P_RK_PERMISSIONS } from '../rmq-module/config/rmq.config';
@@ -18,7 +19,12 @@ import { RMQ_P_RK_PERMISSIONS } from '../rmq-module/config/rmq.config';
  */
 @Injectable()
 export class AuthService {
-  private APP_PERMISSIONS: { name: string; type: 'Service' | 'Controller' | 'Action' }[] = [];
+  // The Service entry MUST be first, like every other service: auth's
+  // syncPermission finds it to scope the catalog's deleteMany prefix
+  // guard, and rejects payloads without one ("missing its Service entry").
+  private APP_PERMISSIONS: { name: string; type: 'Service' | 'Controller' | 'Action' }[] = [
+    { type: 'Service', name: SERVICE_PERMISSION },
+  ];
 
   constructor(private readonly rmqPublisher: RabbitMQPublisher) {}
 

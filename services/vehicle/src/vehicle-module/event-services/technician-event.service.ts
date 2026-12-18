@@ -6,6 +6,10 @@ export type CreateTechnicianEvent = {
   firstName: string;
   lastName: string;
   technicianNumber: string;
+  // The publisher sends its FULL Technician row; workShift/image/rating/
+  // profession/createdAt/updatedAt/... exist at runtime but are dropped by
+  // the destructuring in TechnicianEventService (the mirror has no such
+  // columns).
 };
 
 export type UpdateTechnicianEvent = {
@@ -18,20 +22,34 @@ export type UpdateTechnicianEvent = {
 /**
  * Applies technician replication events into the local TechnicianReference
  * mirror (legacy event-services/technician-service.ts).
+ *
+ * The payload is the publisher's FULL Technician row, but this mirror keeps
+ * only a subset of the columns — foreign fields (workShift, image, rating,
+ * profession, createdAt, updatedAt, ...) must never reach Prisma or it
+ * fails with PrismaClientValidationError ("Unknown argument").
+ * Destructuring picks exactly the local columns; Prisma ignores keys left
+ * undefined.
  */
 @Injectable()
 export class TechnicianEventService {
   constructor(private readonly technicianRep: TechnicianReferenceRepository) {}
 
   async createTechnician(payload: CreateTechnicianEvent) {
-    const { id } = payload;
+    const { id, firstName, lastName, technicianNumber } = payload;
     await this.technicianRep.checkDuplicateBy({ select: { id: true }, where: { id } }, 'id', id);
-    return await this.technicianRep.create({ select: { id: true }, data: payload });
+    return await this.technicianRep.create({
+      select: { id: true },
+      data: { id, firstName, lastName, technicianNumber },
+    });
   }
 
   async updateTechnician(payload: UpdateTechnicianEvent) {
-    const { id, ...body } = payload;
+    const { id, firstName, lastName, technicianNumber } = payload;
     await this.technicianRep.findAndCheckExistsBy({ select: { id: true }, where: { id } }, 'id', id);
-    return await this.technicianRep.update({ select: { id: true }, where: { id }, data: body });
+    return await this.technicianRep.update({
+      select: { id: true },
+      where: { id },
+      data: { firstName, lastName, technicianNumber },
+    });
   }
 }

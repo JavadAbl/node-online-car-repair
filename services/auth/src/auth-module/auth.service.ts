@@ -301,13 +301,29 @@ export class AuthService {
     const serviceEntry = payload.find((p) => p.type === 'Service');
     if (!serviceEntry) throw new Error('Permission sync payload is missing its Service entry');
 
+    // The whole sync is idempotent, so a P2034 (deadlock / write conflict,
+    // e.g. racing an admin catalog edit) is safe to retry after a backoff.
+    const maxAttempts = 3;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await this.applyPermissionSync(payload, serviceEntry.name);
+        return;
+      } catch (err) {
+        const isWriteConflict = (err as { code?: string }).code === 'P2034';
+        if (!isWriteConflict || attempt >= maxAttempts) throw err;
+        await new Promise((resolve) => setTimeout(resolve, 200 * attempt));
+      }
+    }
+  }
+
+  private async applyPermissionSync(payload: PermissionSyncEvent, serviceName: string) {
     await this.prismaProvider.$transaction(async (tx) => {
       const incomingNames = payload.map((p) => p.name);
 
       // Delete catalog rows of THIS service that are no longer declared.
       // (The startsWith prefix guard makes sure other services' rows are never touched.)
       await tx.permissionReference.deleteMany({
-        where: { name: { notIn: incomingNames, startsWith: serviceEntry.name } },
+        where: { name: { notIn: incomingNames, startsWith: serviceName } },
       });
 
       // Upsert the declared permissions (insert new, update type if it changed).

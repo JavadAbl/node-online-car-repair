@@ -27,7 +27,12 @@ import { AuthModule } from '../../auth-module/auth.module';
 
         channels: {
           main: { prefetchCount: 10, default: true },
-          [RMQ_Q_PERMISSION_SYNC]: { prefetchCount: 10, default: false },
+          // One message at a time: every syncPermission payload deletes +
+          // upserts rows in the SAME PermissionReference catalog, so
+          // concurrent handlers deadlock on MariaDB's range locks
+          // (P2034 write conflict). Syncs are idempotent and rare (boot
+          // time only) — serialize instead of racing.
+          [RMQ_Q_PERMISSION_SYNC]: { prefetchCount: 1, default: false },
         },
 
         enableControllerDiscovery: true,

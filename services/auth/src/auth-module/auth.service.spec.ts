@@ -153,3 +153,59 @@ describe('AuthService.sendOtp / verifyOtp', () => {
     expect(refreshTokenRep.create.mock.calls[0][0].data.userId).toBe(42);
   });
 });
+
+describe('AuthService.syncPermission (P2034 write-conflict retry)', () => {
+  const makeSyncService = (behavior: 'ok' | 'conflictOnce' | 'alwaysConflicts' | 'otherError') => {
+    const prismaProvider = { $transaction: jest.fn() } as any;
+    let calls = 0;
+    prismaProvider.$transaction.mockImplementation(async () => {
+      calls += 1;
+      if (behavior === 'ok') return;
+      if (behavior === 'conflictOnce' && calls === 1) {
+        throw Object.assign(new Error('write conflict'), { code: 'P2034' });
+      }
+      if (behavior === 'alwaysConflicts') {
+        throw Object.assign(new Error('write conflict'), { code: 'P2034' });
+      }
+      if (behavior === 'otherError') throw new Error('something else');
+    });
+    const service = new AuthService(
+      {} as any, {} as any, {} as any, {} as any, {} as any,
+      { publish: jest.fn(), publishNoLog: jest.fn() } as any,
+      {} as any, {} as any, {} as any, {} as any,
+      prismaProvider, {} as any,
+    );
+    return { service, prismaProvider };
+  };
+
+  const PAYLOAD = [
+    { name: 'factor', type: 'Service' },
+    { name: 'factor.FactorController', type: 'Controller' },
+  ] as any;
+
+  it('retries a P2034 write conflict and succeeds on the second attempt', async () => {
+    const { service, prismaProvider } = makeSyncService('conflictOnce');
+    await expect(service.syncPermission(PAYLOAD)).resolves.toBeUndefined();
+    expect(prismaProvider.$transaction).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives up after 3 P2034 attempts and rethrows', async () => {
+    const { service, prismaProvider } = makeSyncService('alwaysConflicts');
+    await expect(service.syncPermission(PAYLOAD)).rejects.toThrow('write conflict');
+    expect(prismaProvider.$transaction).toHaveBeenCalledTimes(3);
+  });
+
+  it('does NOT retry non-P2034 errors', async () => {
+    const { service, prismaProvider } = makeSyncService('otherError');
+    await expect(service.syncPermission(PAYLOAD)).rejects.toThrow('something else');
+    expect(prismaProvider.$transaction).toHaveBeenCalledTimes(1);
+  });
+
+  it('still rejects payloads without a Service entry', async () => {
+    const { service, prismaProvider } = makeSyncService('ok');
+    await expect(service.syncPermission([{ name: 'x.Y', type: 'Controller' }] as any)).rejects.toThrow(
+      'missing its Service entry',
+    );
+    expect(prismaProvider.$transaction).not.toHaveBeenCalled();
+  });
+});
