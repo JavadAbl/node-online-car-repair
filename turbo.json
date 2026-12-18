@@ -5,6 +5,9 @@
       "dependsOn": ["^build", "prisma:generate"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
+     "prisma:push": {
+      "cache": false
+    },
     "prisma:generate": {
       "cache": false
     },

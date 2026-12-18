@@ -19,6 +19,7 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "db:push": "turbo run prisma:push",
     "prisma:generate": "turbo run prisma:generate",
     "infra:up": "docker compose -f compose.local.yaml up -d",
     "infra:down": "docker compose -f compose.local.yaml down",
