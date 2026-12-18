@@ -29,7 +29,8 @@
     "compose:dev": "docker compose -f compose.dev.yaml up --build",
     "compose:dev:down": "docker compose -f compose.dev.yaml down",
     "compose:prod": "docker compose -f compose.prod.yaml up -d --build",
-    "compose:prod:down": "docker compose -f compose.prod.yaml down"
+    "compose:prod:down": "docker compose -f compose.prod.yaml down",
+    "db:seed": "turbo run prisma:seed"
   },
   "devDependencies": {
     "turbo": "^2.11.16"
