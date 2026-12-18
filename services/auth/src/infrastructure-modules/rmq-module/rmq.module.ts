@@ -6,10 +6,16 @@ import { RMQ_EXCHANGE, RMQ_Q_PERMISSION_SYNC } from './config/rmq.config';
 import { generateQueueRetryConfig } from './rmq.utils';
 import { RabbitMQPublisher } from './rmq-publisher.service';
 import { PermissionSyncConsumer } from './consumers/permission-sync.consumer';
+// PermissionSyncConsumer applies the global catalog payloads and needs
+// AuthService. AuthModule does NOT import RmqModule (its services get the
+// publisher through this module's @Global() scope), so importing it here
+// creates no cycle.
+import { AuthModule } from '../../auth-module/auth.module';
 
 @Global()
 @Module({
   imports: [
+    AuthModule,
     RabbitMQModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

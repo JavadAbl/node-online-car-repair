@@ -9,6 +9,11 @@ import {
   QUEUE_EVENT_SERVICE_UPDATE,
 } from './config/queue.config';
 import { InboxJobProvider } from './job.provider';
+// The event-box workers apply replicated rows through the domain event
+// services (CustomerEventService/ServiceEventService live in FactorModule).
+// FactorModule does not import QueueModule (its services get InboxJobProvider
+// through this module's @Global() scope), so this is not a cycle.
+import { FactorModule } from '../../factor-module/factor.module';
 import {
   CustomerCreateWorker,
   CustomerUpdateWorker,
@@ -19,6 +24,7 @@ import {
 @Global()
 @Module({
   imports: [
+    FactorModule,
     BullModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

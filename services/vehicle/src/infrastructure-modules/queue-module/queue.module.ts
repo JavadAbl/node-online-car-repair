@@ -13,6 +13,13 @@ import {
   QUEUE_EVENT_TECHNICIAN_UPDATE,
 } from './config/queue.config';
 import { InboxJobProvider } from './job.provider';
+// The event-box workers apply replicated rows through the domain event
+// services (Customer/Service/TechnicianEventService live in VehicleModule)
+// and the role-permission workers mirror grants through AuthService
+// (infrastructure auth-module). Neither module imports QueueModule (its
+// InboxJobProvider is @Global()), so these are not cycles.
+import { VehicleModule } from '../../vehicle-module/vehicle.module';
+import { AuthModule } from '../auth-module/auth.module';
 import {
   CustomerCreateWorker,
   CustomerUpdateWorker,
@@ -27,6 +34,8 @@ import {
 @Global()
 @Module({
   imports: [
+    VehicleModule,
+    AuthModule,
     BullModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

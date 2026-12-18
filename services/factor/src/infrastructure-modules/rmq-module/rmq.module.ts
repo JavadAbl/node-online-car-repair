@@ -13,10 +13,16 @@ import { generateQueueRetryConfig } from './rmq.utils';
 import { RabbitMQPublisher } from './rmq-publisher.service';
 import { RabbitMQEventConsumer } from './consumers/rmq-event.consumer';
 import { FactorRpcServer } from './consumers/factor-rpc.server';
+// FactorRpcServer answers the factor.create RPC and needs FactorService.
+// FactorModule does NOT import RmqModule (its services get the publisher
+// through this module's @Global() scope), so importing it here creates no
+// cycle.
+import { FactorModule } from '../../factor-module/factor.module';
 
 @Global()
 @Module({
   imports: [
+    FactorModule,
     RabbitMQModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

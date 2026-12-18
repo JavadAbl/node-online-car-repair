@@ -3,6 +3,7 @@ import { Interval } from '@nestjs/schedule';
 import { ScheduleModule } from '@nestjs/schedule';
 import { Module } from '@nestjs/common';
 import { AuthService } from '../../auth-module/auth.service';
+import { AuthModule } from '../../auth-module/auth.module';
 
 /**
  * Refresh-token pruning (legacy index.ts scheduleRefreshTokenPruning):
@@ -26,7 +27,9 @@ export class RefreshTokenPruneCron {
 }
 
 @Module({
-  imports: [ScheduleModule.forRoot()],
+  // RefreshTokenPruneCron sweeps expired rows through AuthService.
+  // AuthModule does not import CronModule, so this is not a cycle.
+  imports: [ScheduleModule.forRoot(), AuthModule],
   providers: [RefreshTokenPruneCron],
 })
 export class CronModule {}

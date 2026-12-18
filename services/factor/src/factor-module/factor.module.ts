@@ -23,6 +23,8 @@ import { HealthController } from './health.controller';
     CustomerEventService,
     ServiceEventService,
   ],
-  exports: [FactorService],
+  // CustomerEventService/ServiceEventService are exported for the
+  // QueueModule event-box workers (see queue-module/queue.module.ts).
+  exports: [FactorService, CustomerEventService, ServiceEventService],
 })
 export class FactorModule {}

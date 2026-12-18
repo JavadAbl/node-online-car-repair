@@ -23,6 +23,16 @@ import { HealthController } from './health.controller';
     ServiceEventService,
     TechnicianEventService,
   ],
-  exports: [VehicleRepository, CustomerReferenceRepository, ServiceReferenceRepository, TechnicianReferenceRepository],
+  // The three event services are exported for the QueueModule event-box
+  // workers (see infrastructure-modules/queue-module/queue.module.ts).
+  exports: [
+    VehicleRepository,
+    CustomerReferenceRepository,
+    ServiceReferenceRepository,
+    TechnicianReferenceRepository,
+    CustomerEventService,
+    ServiceEventService,
+    TechnicianEventService,
+  ],
 })
 export class VehicleModule {}
