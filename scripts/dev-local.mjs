@@ -24,8 +24,10 @@ function run(command, args, label) {
   return child;
 }
 
+// Port is pinned in client/package.json (dev: next dev -p 3001) — 3001 so it
+// does not collide with the gateway on :3000.
 const services = run(npx, ["turbo", "run", "dev", "--filter=!@car-repair/client"], "services");
-const client = run(npm, ["run", "dev", "-w", "@car-repair/client", "--", "-p", "3001"], "client");
+const client = run(npm, ["run", "dev", "-w", "@car-repair/client"], "client");
 
 function stopAll() {
   services.kill();

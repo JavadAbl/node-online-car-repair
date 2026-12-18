@@ -28,4 +28,7 @@ COPY . .
 WORKDIR /app/client
 EXPOSE 3000
 
-CMD ["sh", "-c", "exec npm run dev -- -H 0.0.0.0"]
+# nginx (nginx/conf.d/default.conf) proxies to client:3000 — this container
+# must keep that port even though native dev uses :3001 (see client/package.json;
+# next dev defaults to :3000 which would collide with the gateway natively).
+CMD ["sh", "-c", "exec npm run dev:docker"]

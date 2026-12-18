@@ -88,6 +88,11 @@ npm run dev:local          # all services natively + client on :3001 (gateway st
 
 * The native processes read the gitignored `services/*/.env` and `client/.env`
   created from the `.env.local.example` templates (hosts `127.0.0.1` / `localhost`).
+* `npm run dev` (plain turbo) also works: the client is pinned to :3001 in
+  `client/package.json` (`dev` script), so it cannot collide with the
+  gateway on :3000. The Docker dev flow overrides this with the
+  `dev:docker` script (:3000 inside the container, where nginx routes
+  `client:3000`).
 * `client/.env` points `NEXT_PUBLIC_API_BASE_URL` at `http://localhost:3000/`
   (gateway), so the browser talks to the gateway cross-origin (CORS is open).
 * Run Prisma schema sync per service with `npm run prisma:push -w @car-repair/<svc>`
