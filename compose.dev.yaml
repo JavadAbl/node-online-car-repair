@@ -1,10 +1,11 @@
 # Docker dev: every app AND every dependency runs in Docker, with source
 # bind mounts for hot reload.
 #
+#   npm run env:dev          # copies services/*/.env.docker.example -> services/*/.env.docker
 #   docker compose -f compose.dev.yaml up --build
 #
-# Uses the committed services/*/.env.docker.example files (container service
-# names, 0.0.0.0 binds). No host node_modules is ever mounted.
+# Docker dev reads the gitignored services/*/.env.docker files (container
+# service names, 0.0.0.0 binds). No host node_modules is ever mounted.
 
 name: node-microservice-ecommerce
 
@@ -66,7 +67,7 @@ services:
       dockerfile: services/auth/Dockerfile.dev
     restart: always
     env_file:
-      - ./services/auth/.env.docker.example
+      - ./services/auth/.env.docker
     volumes:
       - ./services/auth/src:/app/services/auth/src
     depends_on:
@@ -83,7 +84,7 @@ services:
       dockerfile: services/customer/Dockerfile.dev
     restart: always
     env_file:
-      - ./services/customer/.env.docker.example
+      - ./services/customer/.env.docker
     volumes:
       - ./services/customer/src:/app/services/customer/src
     depends_on:
@@ -102,7 +103,7 @@ services:
       dockerfile: services/factor/Dockerfile.dev
     restart: always
     env_file:
-      - ./services/factor/.env.docker.example
+      - ./services/factor/.env.docker
     volumes:
       - ./services/factor/src:/app/services/factor/src
     depends_on:
@@ -121,7 +122,7 @@ services:
       dockerfile: services/vehicle/Dockerfile.dev
     restart: always
     env_file:
-      - ./services/vehicle/.env.docker.example
+      - ./services/vehicle/.env.docker
     volumes:
       - ./services/vehicle/src:/app/services/vehicle/src
     depends_on:
@@ -140,7 +141,7 @@ services:
       dockerfile: services/notification/Dockerfile.dev
     restart: always
     env_file:
-      - ./services/notification/.env.docker.example
+      - ./services/notification/.env.docker
     volumes:
       - ./services/notification/src:/app/services/notification/src
     depends_on:
@@ -159,7 +160,7 @@ services:
       dockerfile: services/product/Dockerfile.dev
     restart: always
     env_file:
-      - ./services/product/.env.docker.example
+      - ./services/product/.env.docker
     volumes:
       - ./services/product/src:/app/services/product/src
     depends_on:
@@ -180,7 +181,7 @@ services:
       dockerfile: services/gateway/Dockerfile.dev
     restart: always
     env_file:
-      - ./services/gateway/.env.docker.example
+      - ./services/gateway/.env.docker
     volumes:
       - ./services/gateway/src:/app/services/gateway/src
     expose:
@@ -203,13 +204,11 @@ services:
       dockerfile: client/Dockerfile.dev
     container_name: client
     restart: always
+    env_file:
+      - ./client/.env.docker
     environment:
-      - NODE_ENV=development
       - NEXT_TELEMETRY_DISABLED=1
       - NPM_CONFIG_REGISTRY=https://registry.npmjs.org/
-      # Same-origin relative base: nginx routes /<service>-api/* to the gateway
-      # and everything else to this container.
-      - NEXT_PUBLIC_API_BASE_URL=/
     volumes:
       - ./client/src:/app/client/src
       - client_next:/app/client/.next

@@ -101,14 +101,16 @@ npm run dev:local          # all services natively + client on :3001 (gateway st
 ### 2. Docker dev — apps + dependencies in Docker (hot reload)
 
 ```bash
+npm run env:dev          # copies .env.docker.example -> .env / services/*/.env.docker / client/.env.docker
 docker compose -f compose.dev.yaml up --build
 ```
 
 * Each service builds from `services/<svc>/Dockerfile.dev` (root context), installs
   workspace deps with `npm ci`, builds the shared `packages/*`, and runs
   `npm run dev` with `src/` bind-mounted for hot reload.
-* Reads the committed `services/*/.env.docker.example` files (container service
-  names, `0.0.0.0` binds) — no env copy needed. No host `node_modules` is mounted.
+* Reads the gitignored `services/*/.env.docker` and `client/.env.docker` files
+  created from the `.env.docker.example` templates (container service names,
+  `0.0.0.0` binds). No host `node_modules` is mounted.
 * Nginx is the single public entry point on port **80**: it routes the microservice
   API prefixes to the gateway and everything else to the Next.js client.
 
@@ -122,7 +124,7 @@ docker compose -f compose.dev.yaml up --build
 | http://localhost:8083 | Dozzle (container logs) |
 
 * The browser-facing API address is injected as `NEXT_PUBLIC_API_BASE_URL=/`
-  (same-origin relative) in `compose.dev.yaml`.
+  (same-origin relative) from `client/.env.docker`.
 * After editing a service's `package.json`, run
   `docker compose -f compose.dev.yaml up -d --build <service>` so the image
   picks up the new dependency graph.

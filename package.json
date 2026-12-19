@@ -24,6 +24,7 @@
     "infra:up": "docker compose -f compose.local.yaml up -d",
     "infra:down": "docker compose -f compose.local.yaml down",
     "env:local": "node scripts/prepare-env.mjs local",
+    "env:dev": "node scripts/prepare-env.mjs dev",
     "env:prod": "node scripts/prepare-env.mjs prod",
     "dev:local": "node scripts/dev-local.mjs",
     "compose:dev": "docker compose -f compose.dev.yaml up --build",
