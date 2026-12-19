@@ -44,7 +44,7 @@ async function bootstrap() {
   // Swagger (dev only, like the legacy @fastify/swagger setup; registered
   // before the guard so docs stay exempt). The gateway proxies
   // /api-docs/<name>/swagger.json -> ${base}/json.
-  if (isDev) {
+  if (isDev()) {
     const swaggerConfig = new DocumentBuilder()
       .setTitle('Auth Microservice API')
       .setDescription('API documentation for the Auth Microservice')

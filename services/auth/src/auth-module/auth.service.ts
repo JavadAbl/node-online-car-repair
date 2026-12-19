@@ -101,7 +101,7 @@ export class AuthService {
 
     // Dev convenience (no SMS integration yet): the code is visible server-side.
     // In every other environment the code leaves the process only inside the OTP key.
-    if (isDev) console.log(`[dev] OTP for ${mobile}: ${otp}`);
+    if (isDev()) console.log(`[dev] OTP for ${mobile}: ${otp}`);
     //todo: real SMS provider integration (prod)
   }
 

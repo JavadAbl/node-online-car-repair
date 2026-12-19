@@ -56,5 +56,6 @@ export const configValidationSchema = Joi.object({
   SEED_ADMIN_MOBILE: Joi.string().allow('').default(''),
 });
 
-export const env = process.env.NODE_ENV;
-export const isDev = env === nodeEnvs.Development;
+// Evaluated lazily: ConfigModule.forRoot() loads .env only after app.config
+// is imported, so a module-level boolean would snapshot an unset NODE_ENV.
+export const isDev = () => process.env.NODE_ENV === nodeEnvs.Development;

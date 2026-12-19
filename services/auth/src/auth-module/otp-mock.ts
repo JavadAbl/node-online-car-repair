@@ -25,13 +25,13 @@ export class OtpMock {
     this.raw = (configService.get<AppConfig>('app')!.OTP_FIXED_CODE || '').trim();
 
     /** True when the mock is active (dev + non-empty value). */
-    this.enabled = this.raw.length > 0 && isDev;
+    this.enabled = this.raw.length > 0 && isDev();
 
     /** The fixed code sendOtp must store, or null when disabled. */
     this.code = this.enabled ? this.raw : null;
 
     // Boot-time diagnostics (evaluated once at construction).
-    if (this.raw.length > 0 && !isDev) {
+    if (this.raw.length > 0 && !isDev()) {
       console.error(
         '[otp] OTP_FIXED_CODE is set but NODE_ENV is not "development" — ' +
           'the fixed code is IGNORED and real random codes will be issued. ' +
