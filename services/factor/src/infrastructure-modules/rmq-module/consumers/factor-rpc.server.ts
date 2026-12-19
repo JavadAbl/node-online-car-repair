@@ -23,7 +23,9 @@ export class FactorRpcServer {
     exchange: RMQ_EXCHANGE,
     routingKey: RMQ_RPC_KEY_FACTOR_CREATE,
     queue: RMQ_Q_RPC,
-    queueOptions: { durable: false, messageTtl: 10000 },
+    // RabbitMQ 4 rejects non-durable non-exclusive ("transient") queues by
+    // default, so the RPC queue must be durable; the 10s TTL is preserved.
+    queueOptions: { durable: true, messageTtl: 10000 },
     createQueueIfNotExists: true,
   })
   async factorCreate(payload: any) {
