@@ -153,6 +153,7 @@ enum Role {
   NewUser
   Customer
   Operator
+  Technician
 }
 
 enum PermissionType {

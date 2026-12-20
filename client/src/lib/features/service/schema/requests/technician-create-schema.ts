@@ -6,6 +6,7 @@ export const TechnicianCreateSchema = z.object({
   lastName: z.string().min(1, "lastName is required").max(100),
   profession: z.string().min(1, "profession is required").max(100),
   technicianNumber: z.string().min(1).max(100),
+  mobile: z.string().min(1, "Mobile is required").max(30),
   workShift: z.enum(WorkShift),
 });
 

@@ -9,6 +9,7 @@ import { plainToInstance } from 'class-transformer';
 import { RabbitMQPublisher } from 'src/infrastructure-modules/rmq-module/rmq-publisher.service';
 import {
   RMQ_P_RK_TECHNICIAN_CREATE,
+  RMQ_P_RK_TECHNICIAN_USER_CREATE,
   RMQ_P_RK_TECHNICIAN_UPDATE,
 } from 'src/infrastructure-modules/rmq-module/config/rmq.config';
 import { GetManyReply } from 'src/common/dto/response/get-many-reply';
@@ -29,6 +30,7 @@ export class TechnicianService {
     );
     const technician = await this.technicianRep.create({ data: payload });
     await this.rmqPublisher.publish(RMQ_P_RK_TECHNICIAN_CREATE, technician);
+    await this.rmqPublisher.publish(RMQ_P_RK_TECHNICIAN_USER_CREATE, { mobile: payload.mobile });
     return plainToInstance(TechnicianDto, technician);
   }
 

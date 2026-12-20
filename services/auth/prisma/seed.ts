@@ -180,7 +180,7 @@ async function main(): Promise<void> {
 
   // 2. Role grants (replace the seeded roles' grants wholesale; the seed is
   //    the baseline for these roles).
-  const seededRoles: Role[] = [Role.Admin, Role.Customer, Role.Operator];
+  const seededRoles: Role[] = [Role.Admin, Role.Customer, Role.Operator, Role.Technician];
   await prisma.rolePermission.deleteMany({ where: { role: { in: seededRoles } } });
   await prisma.rolePermission.createMany({
     data: ROLE_GRANTS.map((g) => ({ role: g.role, permissionName: g.name })),

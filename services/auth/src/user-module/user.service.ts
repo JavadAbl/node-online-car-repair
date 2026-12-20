@@ -34,6 +34,20 @@ export class UserService {
     return user;
   }
 
+  async provisionTechnicianUser(mobile: string) {
+    const existing = await this.userRep.findUnique({ where: { mobile } });
+    if (existing) {
+      if (existing.role !== Role.Technician) {
+        await this.userRep.update({ where: { id: existing.id }, data: { role: Role.Technician } });
+      }
+      return existing;
+    }
+
+    const user = await this.userRep.create({ data: { mobile, role: Role.Technician } });
+    await this.rmqPublisher.publish(RMQ_P_RK_USER_CREATE, user);
+    return user;
+  }
+
   /**
    * Claims for the JWT `permissions` field:
    * role grants (RolePermission rows for the user's role)

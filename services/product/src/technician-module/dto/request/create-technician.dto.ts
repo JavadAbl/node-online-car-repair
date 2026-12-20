@@ -9,6 +9,11 @@ export class CreateTechnicianDto {
 
   @IsString()
   @IsNotEmpty()
+  @MaxLength(30)
+  mobile: string;
+
+  @IsString()
+  @IsNotEmpty()
   @MaxLength(100)
   firstName: string;
 

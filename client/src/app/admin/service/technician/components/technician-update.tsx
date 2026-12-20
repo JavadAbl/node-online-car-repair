@@ -26,7 +26,6 @@ import {
 } from "@/components/ui/select";
 import { enumToSelectOptions } from "@/lib/shared/utils";
 import { WorkShift } from "@/lib/features/service/service-enums";
-import { TechnicianCreateDto } from "@/lib/features/service/schema/requests/technician-create-schema";
 import {
   TechnicianUpdateDto,
   TechnicianUpdateSchema,
@@ -36,10 +35,9 @@ interface Props {
   onClose: () => any;
   id?: number;
 }
-const defaultValues: TechnicianCreateDto = {
+const defaultValues: TechnicianUpdateDto = {
   firstName: "",
   lastName: "",
-  technicianNumber: "",
   profession: "",
   workShift: null as unknown as WorkShift,
 };

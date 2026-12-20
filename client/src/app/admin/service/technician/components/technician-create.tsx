@@ -33,6 +33,7 @@ const defaultValues: TechnicianCreateDto = {
   firstName: "",
   lastName: "",
   technicianNumber: "",
+  mobile: "",
   profession: "",
   workShift: null as unknown as WorkShift,
 };
@@ -73,6 +74,21 @@ export default function TechnicianCreate({ onClose }: Props) {
               <FormLabel>Technician Number</FormLabel>
               <FormControl>
                 <Input {...field} />
+              </FormControl>
+              <FormMessageFixed />
+            </FormItem>
+          )}
+        />
+
+        {/* Mobile */}
+        <FormField
+          control={form.control}
+          name="mobile"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Mobile</FormLabel>
+              <FormControl>
+                <Input type="tel" autoComplete="tel" {...field} />
               </FormControl>
               <FormMessageFixed />
             </FormItem>
