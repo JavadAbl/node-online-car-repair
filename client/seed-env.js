@@ -8,7 +8,7 @@ const config = {
   NODE_ENV: "development",
   HTTP_PORT: 3024,
   HTTP_HOST: "localhost",
-  NEXT_PUBLIC_API_BASE_URL: "https://localhost:3000/",
+  NEXT_PUBLIC_API_BASE_URL: "http://localhost:3000/",
 };
 
 // 1. Convert the object into a string format for .env (KEY=VALUE)
