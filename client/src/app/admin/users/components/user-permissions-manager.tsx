@@ -256,6 +256,11 @@ export default function UserPermissionsManager() {
             <span className="font-medium">{selectedUser.mobile}</span>
             <span className="text-muted-foreground"> · User #{selectedUser.id}</span>
           </div>
+          {selectedUser.isCustomer && (
+            <Badge variant="outline" className="text-xs">
+              Customer
+            </Badge>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -431,9 +436,16 @@ function UserTable({
                   <TableCell className="text-muted-foreground">{user.id}</TableCell>
                   <TableCell className="font-medium">{user.mobile}</TableCell>
                   <TableCell>
-                    <Badge variant={user.role === "Admin" ? "default" : "secondary"}>
-                      {prettify(user.role)}
-                    </Badge>
+                    <div className="flex items-center gap-1.5">
+                      <Badge variant={user.role === "Admin" ? "default" : "secondary"}>
+                        {prettify(user.role)}
+                      </Badge>
+                      {user.isCustomer && (
+                        <Badge variant="outline" className="text-xs">
+                          Customer
+                        </Badge>
+                      )}
+                    </div>
                   </TableCell>
                   <TableCell className="text-right">
                     <LoadingButton

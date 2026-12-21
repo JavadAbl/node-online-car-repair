@@ -4,6 +4,8 @@ export const RMQ_EXCHANGE = 'app_exchange';
 //Queues
 export const RMQ_Q_AUTH_USER_CREATE = `customer.api-user.create`;
 export const RMQ_Q_RK_AUTH_USER_CREATE = 'auth.api-user.create';
+export const RMQ_Q_AUTH_USER_UPDATE = `customer.api-user.update`;
+export const RMQ_Q_RK_AUTH_USER_UPDATE = 'auth.api-user.update';
 
 export const RMQ_Q_AUTH_ROLE_PERMISSION_CREATE = `customer.api-role.permission.create`;
 export const RMQ_Q_RK_AUTH_ROLE_PERMISSION_CREATE = 'auth.api-role.permission.create';

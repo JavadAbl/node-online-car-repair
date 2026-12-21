@@ -4,12 +4,14 @@ import {
   JOB_AUTH_ROLE_PERMISSION_CREATE,
   JOB_AUTH_ROLE_PERMISSION_DELETE,
   JOB_AUTH_USER_CREATE,
+  JOB_AUTH_USER_UPDATE,
 } from '../../queue-module/config/queue.config';
 import { InboxEventRepository } from '../../event-box-module/Repositories/inbox-event.repository';
 import {
   RMQ_Q_AUTH_ROLE_PERMISSION_CREATE,
   RMQ_Q_AUTH_ROLE_PERMISSION_DELETE,
   RMQ_Q_AUTH_USER_CREATE,
+  RMQ_Q_AUTH_USER_UPDATE,
 } from '../../rmq-module/config/rmq.config';
 import { CronLockService } from '../cron-lock.service';
 import { JobProvider } from 'src/infrastructure-modules/queue-module/job.provider';
@@ -31,6 +33,10 @@ export class InboxEventCron {
         switch (event.queue) {
           case RMQ_Q_AUTH_USER_CREATE:
             await this.jobProvider.addAuthApiJob(JOB_AUTH_USER_CREATE, event);
+            break;
+
+          case RMQ_Q_AUTH_USER_UPDATE:
+            await this.jobProvider.addAuthApiJob(JOB_AUTH_USER_UPDATE, event);
             break;
 
           case RMQ_Q_AUTH_ROLE_PERMISSION_CREATE:

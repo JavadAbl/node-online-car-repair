@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { BadRequestError } from '@car-repair/common';
 import { buildFindManyArgs } from '@car-repair/data';
 import { Role } from 'src/infrastructure/database/generated/prisma/enums';
-import { RMQ_P_RK_USER_CREATE } from '../infrastructure-modules/rmq-module/config/rmq.config';
+import { RMQ_P_RK_USER_CREATE, RMQ_P_RK_USER_UPDATE } from '../infrastructure-modules/rmq-module/config/rmq.config';
 import { RabbitMQPublisher } from '../infrastructure-modules/rmq-module/rmq-publisher.service';
 import {
   PermissionRepository,
@@ -12,7 +12,7 @@ import {
 } from '../auth-module/auth.repositories';
 import { PrismaProvider } from '../infrastructure-modules/prisma-module/prisma.provider';
 
-type UserRef = { id: number; role: Role };
+type UserRef = { id: number; role: Role; isCustomer?: boolean };
 
 @Injectable()
 export class UserService {
@@ -28,8 +28,14 @@ export class UserService {
   async getOrCreateUserForLogin(mobile: string) {
     let user = await this.userRep.findUnique({ where: { mobile } });
     if (!user) {
-      user = await this.userRep.create({ data: { mobile } });
+      user = await this.userRep.create({ data: { mobile, isCustomer: true } });
       await this.rmqPublisher.publish(RMQ_P_RK_USER_CREATE, user);
+    } else if (!user.isCustomer) {
+      // Every OTP login makes the user a customer. A staff account provisioned
+      // ahead of its first login (Operator/Technician/Admin) has no customer
+      // profile yet; flip the flag and let customer-service create it.
+      user = await this.userRep.update({ where: { id: user.id }, data: { isCustomer: true } });
+      await this.rmqPublisher.publish(RMQ_P_RK_USER_UPDATE, user);
     }
     return user;
   }
@@ -38,12 +44,19 @@ export class UserService {
     const existing = await this.userRep.findUnique({ where: { mobile } });
     if (existing) {
       if (existing.role !== Role.Technician) {
-        await this.userRep.update({ where: { id: existing.id }, data: { role: Role.Technician } });
+        const updated = await this.userRep.update({
+          where: { id: existing.id },
+          data: { role: Role.Technician },
+        });
+        await this.rmqPublisher.publish(RMQ_P_RK_USER_UPDATE, updated);
+        return updated;
       }
       return existing;
     }
 
-    const user = await this.userRep.create({ data: { mobile, role: Role.Technician } });
+    const user = await this.userRep.create({
+      data: { mobile, role: Role.Technician, isCustomer: false },
+    });
     await this.rmqPublisher.publish(RMQ_P_RK_USER_CREATE, user);
     return user;
   }
@@ -55,8 +68,14 @@ export class UserService {
    * Top-level names only; hierarchy is resolved at guard time.
    */
   async getUserClaims(user: UserRef): Promise<string[]> {
+    const roles = user.isCustomer
+      ? [...new Set([user.role, Role.Customer])]
+      : [user.role];
     const [roleGrants, userGrants] = await Promise.all([
-      this.rolePermissionRep.findMany({ where: { role: user.role }, select: { permissionName: true } }),
+      this.rolePermissionRep.findMany({
+        where: { role: { in: roles } },
+        select: { permissionName: true },
+      }),
       this.userPermissionRep.findMany({ where: { userId: user.id }, select: { permissionName: true } }),
     ]);
 
@@ -75,7 +94,8 @@ export class UserService {
   async setUserRole(userId: number, payload: { role: Role }): Promise<void> {
     const { role } = payload;
     await this.userRep.findAndCheckExistsBy({ where: { id: userId } }, 'id', userId);
-    await this.userRep.update({ where: { id: userId }, data: { role } });
+    const updated = await this.userRep.update({ where: { id: userId }, data: { role } });
+    await this.rmqPublisher.publish(RMQ_P_RK_USER_UPDATE, updated);
   }
 
   async addUserPermission(userId: number, payload: { name: string }): Promise<void> {
@@ -172,7 +192,7 @@ export class UserService {
   async getUserById(id: number) {
     return this.userRep.findFirst({
       where: { id },
-      select: { id: true, mobile: true, role: true },
+      select: { id: true, mobile: true, role: true, isCustomer: true },
     });
   }
 }

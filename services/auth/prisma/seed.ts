@@ -34,12 +34,11 @@
 //
 //   The bootstrap Admin USER is NOT created here: it is owned by the
 //   boot-time SeedService (src/auth-module/seed.service.ts), which is
-//   env-driven (SEED_ADMIN_MOBILE) and replicates the user into
-//   customer-service through the same auth.api-user.create event a first
-//   organic login would publish. Creating the user in the prisma seed
-//   would bypass that replication fan-out and leave customer-service
-//   without the profile row. Keep SEED_ADMIN_MOBILE set in .env (see
-//   .env.local.example) and the first boot creates the admin.
+//   env-driven (SEED_ADMIN_MOBILE) and publishes auth.api-user.create with
+//   isCustomer=false (customer-service only creates a Customers row for
+//   isCustomer users; the admin gets one after their first OTP login).
+//   Keep SEED_ADMIN_MOBILE set in .env (see .env.local.example) and the
+//   first boot creates the admin.
 //
 // Idempotency: catalog entries are upserted, the seeded roles' grants are
 // deleted and re-created wholesale — safe to re-run on every reset.
@@ -189,9 +188,8 @@ async function main(): Promise<void> {
 
   console.log('[seed] auth database seeded');
   console.log('[seed] NOTE: the bootstrap admin USER is created at service boot');
-  console.log('[seed] from SEED_ADMIN_MOBILE (see seed.service.ts) — it fans out');
-  console.log('[seed] to customer-service via auth.api-user.create, so it cannot');
-  console.log('[seed] be created here without breaking that replication.');
+  console.log('[seed] from SEED_ADMIN_MOBILE (see seed.service.ts) with');
+  console.log('[seed] isCustomer=false; it becomes a customer at its first OTP login');
 }
 
 main()

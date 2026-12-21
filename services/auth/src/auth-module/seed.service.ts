@@ -8,27 +8,29 @@
 //
 // Semantics (run once at boot, safe to repeat on every restart):
 //   - SEED_ADMIN_MOBILE unset/empty  -> seed disabled, nothing happens
-//   - user does not exist            -> create it with role=Admin AND publish
-//                                       the same auth.api-user.create event a
-//                                       first organic login would (replicates
-//                                       the profile into customer-service,
-//                                       which fans out to notification)
+//   - user does not exist            -> create it with role=Admin,
+//                                       isCustomer=false AND publish
+//                                       auth.api-user.create (customer-service
+//                                       only creates a Customers row for
+//                                       isCustomer users, so the admin gets a
+//                                       profile only after their first login)
 //   - user exists with another role  -> promote to Admin (self-heals the
 //                                       "already logged in as NewUser" case)
+//                                       and publish auth.api-user.update
 //   - user exists as Admin           -> no-op
 //
-// The event is published ONLY on create: re-publishing for an already
-// replicated user would trip customer-service's mobile-uniqueness check and
-// dead-letter the message. Boot-time re-promotion is intentional (removing
-// the env var stops it — see .env.example) and matches the claims-staleness
-// model: a demotion/promotion reaches the user's token at their next refresh.
+// customer-service treats user updates idempotently: an update only creates a
+// missing Customers row, so re-publishing on promotion is safe. Boot-time
+// re-promotion is intentional (removing the env var stops it — see .env.example)
+// and matches the claims-staleness model: a demotion/promotion reaches the
+// user's token at their next refresh.
 
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Role } from 'src/infrastructure/database/generated/prisma/enums';
 import { UserRepository } from './auth.repositories';
 import { RabbitMQPublisher } from '../infrastructure-modules/rmq-module/rmq-publisher.service';
-import { RMQ_P_RK_USER_CREATE } from '../infrastructure-modules/rmq-module/config/rmq.config';
+import { RMQ_P_RK_USER_CREATE, RMQ_P_RK_USER_UPDATE } from '../infrastructure-modules/rmq-module/config/rmq.config';
 import { AppConfig, ConfigType } from '../common/config/config.type';
 
 @Injectable()
@@ -49,7 +51,9 @@ export class SeedService {
     const existing = await this.userRep.findUnique({ where: { mobile } });
 
     if (!existing) {
-      const user = await this.userRep.create({ data: { mobile, role: Role.Admin } });
+      const user = await this.userRep.create({
+        data: { mobile, role: Role.Admin, isCustomer: false },
+      });
       // Mirror getOrCreateUserForLogin's fan-out so a seeded admin is
       // indistinguishable from one created by a first login.
       await this.rmqPublisher.publish(RMQ_P_RK_USER_CREATE, user);
@@ -58,7 +62,11 @@ export class SeedService {
     }
 
     if (existing.role !== Role.Admin) {
-      await this.userRep.update({ where: { id: existing.id }, data: { role: Role.Admin } });
+      const updated = await this.userRep.update({
+        where: { id: existing.id },
+        data: { role: Role.Admin },
+      });
+      await this.rmqPublisher.publish(RMQ_P_RK_USER_UPDATE, updated);
       console.log(`[seed] promoted existing user id=${existing.id} (mobile=${mobile}) to Admin`);
       return;
     }

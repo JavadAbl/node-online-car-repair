@@ -8,6 +8,8 @@ import {
   RMQ_Q_RK_AUTH_ROLE_PERMISSION_CREATE,
   RMQ_Q_RK_AUTH_ROLE_PERMISSION_DELETE,
   RMQ_Q_RK_AUTH_USER_CREATE,
+  RMQ_Q_AUTH_USER_UPDATE,
+  RMQ_Q_RK_AUTH_USER_UPDATE,
 } from 'src/infrastructure-modules/rmq-module/config/rmq.config';
 import { type ConsumeMessage } from 'amqplib';
 import { RabbitMQCommonConsumer } from './rmq-common.consumer';
@@ -16,6 +18,7 @@ import { RolePermissionCreateEvent } from '../contracts/role-permission-create-e
 import { generateQueueConfig, generateQueueDLQ } from '../rmq.utils';
 import { RolePermissionDeleteEvent } from '../contracts/role-permission-delete-event';
 import { UserCreateEvent } from '../contracts/user-create-event';
+import { UserUpdateEvent } from '../contracts/user-update-event';
 
 @Injectable()
 export class RabbitMQEventConsumer extends RabbitMQCommonConsumer {
@@ -42,6 +45,21 @@ export class RabbitMQEventConsumer extends RabbitMQCommonConsumer {
     try {
       // throw new Error('test');
       await this.handle(payload, msg, RMQ_Q_AUTH_USER_CREATE, UserCreateEvent);
+    } catch (err) {
+      console.error(err);
+      return new Nack(false);
+    }
+  }
+
+  @RabbitSubscribe(
+    generateQueueConfig(RMQ_Q_AUTH_USER_UPDATE, [
+      RMQ_Q_RK_AUTH_USER_UPDATE,
+      generateQueueDLQ(RMQ_Q_AUTH_USER_UPDATE),
+    ]),
+  )
+  async handleUserUpdate(payload: unknown, msg: ConsumeMessage) {
+    try {
+      await this.handle(payload, msg, RMQ_Q_AUTH_USER_UPDATE, UserUpdateEvent);
     } catch (err) {
       console.error(err);
       return new Nack(false);

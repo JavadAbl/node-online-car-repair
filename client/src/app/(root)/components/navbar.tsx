@@ -20,7 +20,7 @@ import { useRouter } from "next/navigation";
 
 export function Navbar() {
   const dis = useAppDispatch();
-  const { isAuth, user, role, refreshToken } = useAppSelector((s) => s.auth);
+  const { isAuth, user, role, isCustomer, refreshToken } = useAppSelector((s) => s.auth);
   const router = useRouter();
   const [mutateLogout] = useLogoutMutation();
 
@@ -95,7 +95,7 @@ export function Navbar() {
 
             {isAuth && (
               <>
-                {(role === "Customer" || role === "Admin") && (
+                {(isCustomer || role === "Admin") && (
                   <Button asChild>
                     <Link href="/customer-panel">
                       <span>Customer Panel</span>

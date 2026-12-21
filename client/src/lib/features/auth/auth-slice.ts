@@ -9,6 +9,7 @@ const initialState: AuthState = {
   user: null,
   refreshToken: null,
   role: null,
+  isCustomer: false,
 };
 
 const authSlice = createSlice({

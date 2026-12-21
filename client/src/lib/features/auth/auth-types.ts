@@ -5,11 +5,13 @@ export type AuthState = {
   isAuth: boolean;
   user: UserDto | null;
   role: string | null;
+  isCustomer: boolean;
 };
 
 export interface UserDto {
   id: number;
   mobile: string;
+  isCustomer?: boolean;
 }
 
 export interface AuthDto {

@@ -7,6 +7,7 @@ import {
   RMQ_Q_AUTH_ROLE_PERMISSION_CREATE,
   RMQ_Q_AUTH_ROLE_PERMISSION_DELETE,
   RMQ_Q_AUTH_USER_CREATE,
+  RMQ_Q_AUTH_USER_UPDATE,
 } from './config/rmq.config';
 import { RabbitMQPublisher } from './rmq-publisher.service';
 import { generateQueueRetryConfig } from './rmq.utils';
@@ -23,6 +24,7 @@ import { RabbitMQEventConsumer } from './consumers/rmq-event.consumer';
         exchanges: [{ name: RMQ_EXCHANGE, type: 'direct', createExchangeIfNotExists: true }],
         queues: [
           generateQueueRetryConfig(RMQ_Q_AUTH_USER_CREATE),
+          generateQueueRetryConfig(RMQ_Q_AUTH_USER_UPDATE),
           generateQueueRetryConfig(RMQ_Q_AUTH_ROLE_PERMISSION_CREATE),
           generateQueueRetryConfig(RMQ_Q_AUTH_ROLE_PERMISSION_DELETE),
         ],
@@ -31,6 +33,7 @@ import { RabbitMQEventConsumer } from './consumers/rmq-event.consumer';
         channels: {
           main: { prefetchCount: 10, default: true },
           [RMQ_Q_AUTH_USER_CREATE]: { prefetchCount: 10, default: false },
+          [RMQ_Q_AUTH_USER_UPDATE]: { prefetchCount: 10, default: false },
           [RMQ_Q_AUTH_ROLE_PERMISSION_CREATE]: { prefetchCount: 10, default: false },
           [RMQ_Q_AUTH_ROLE_PERMISSION_DELETE]: { prefetchCount: 10, default: false },
         },

@@ -1,5 +1,5 @@
 import { Exclude, Expose } from 'class-transformer';
-import { IsInt, IsNotEmpty, IsString } from 'class-validator';
+import { IsBoolean, IsInt, IsNotEmpty, IsString } from 'class-validator';
 @Exclude()
 export class UserCreateEvent {
   @Expose()
@@ -10,4 +10,8 @@ export class UserCreateEvent {
   @IsString()
   @IsNotEmpty()
   mobile: string;
+
+  @Expose()
+  @IsBoolean()
+  isCustomer: boolean;
 }

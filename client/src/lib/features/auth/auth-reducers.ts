@@ -9,6 +9,7 @@ export const authReducers = {
     state.refreshToken = null;
     state.user = null;
     state.role = null;
+    state.isCustomer = false;
   },
 
   login: (
@@ -19,9 +20,10 @@ export const authReducers = {
       tokenObject: any;
       user: UserDto;
       role: string;
+      isCustomer: boolean;
     }>,
   ) => {
-    const { accessToken, tokenObject, user, refreshToken, role } =
+    const { accessToken, tokenObject, user, refreshToken, role, isCustomer } =
       action.payload;
     state.accessToken = accessToken;
     state.tokenObject = tokenObject;
@@ -29,6 +31,7 @@ export const authReducers = {
     state.user = user;
     state.refreshToken = refreshToken;
     state.role = role;
+    state.isCustomer = isCustomer;
   },
 
   setTokens: (

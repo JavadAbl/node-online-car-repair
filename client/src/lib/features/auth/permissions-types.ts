@@ -26,6 +26,7 @@ export type UserAccountDto = {
   id: number;
   mobile: string;
   role: string;
+  isCustomer: boolean;
 };
 
 /** Query params for the admin user listing (server paginates, limit 10). */

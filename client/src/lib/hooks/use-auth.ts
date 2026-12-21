@@ -53,6 +53,7 @@ export function useAuth() {
                 tokenObject,
                 user: res.data,
                 role: tokenObject?.role,
+                isCustomer: Boolean(tokenObject?.isCustomer),
               }),
             );
           }

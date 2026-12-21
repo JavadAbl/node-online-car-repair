@@ -11,6 +11,7 @@ import {
 } from 'src/infrastructure-modules/rmq-module/config/rmq.config';
 import { RabbitMQPublisher } from 'src/infrastructure-modules/rmq-module/rmq-publisher.service';
 import { UserCreateEvent } from 'src/infrastructure-modules/rmq-module/contracts/user-create-event';
+import { UserUpdateEvent } from 'src/infrastructure-modules/rmq-module/contracts/user-update-event';
 
 @Injectable()
 export class CustomerService {
@@ -20,9 +21,29 @@ export class CustomerService {
   ) {}
 
   async createUser(payload: UserCreateEvent): Promise<void> {
+    if (!payload.isCustomer) return;
     const { mobile } = payload;
     await this.customerRep.checkDuplicateBy({ where: { mobile } }, 'mobile', mobile);
-    const customer = await this.customerRep.create({ data: payload });
+    const customer = await this.customerRep.create({
+      data: { id: payload.id, mobile },
+    });
+    await this.rmqPublisher.publish(RMQ_P_RK_CUSTOMER_CREATE, customer);
+  }
+
+  /**
+   * Role/customer-status changes on an auth user. Only a customer profile is
+   * replicated: if the user is now a customer and has no row yet (e.g. a
+   * pre-provisioned staff account logging in for the first time), create it
+   * and publish the customer-create event. Existing rows and non-customers are
+   * left untouched — demotion never deletes a customer row.
+   */
+  async updateUser(payload: UserUpdateEvent): Promise<void> {
+    if (!payload.isCustomer) return;
+    const existing = await this.customerRep.findUnique({ where: { id: payload.id } });
+    if (existing) return;
+    const customer = await this.customerRep.create({
+      data: { id: payload.id, mobile: payload.mobile },
+    });
     await this.rmqPublisher.publish(RMQ_P_RK_CUSTOMER_CREATE, customer);
   }
 

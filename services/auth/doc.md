@@ -14,9 +14,11 @@ The system must provide secure JWT-based authentication with refresh tokens, rol
 
 - Each user has:
   - `userId`
-  - `roles` (one or more)
+  - `role` — staff/auth type (`Admin`, `NewUser`, `Customer`, `Operator`, `Technician`); drives staff permissions
+  - `isCustomer` — orthogonal flag: whether the person is also a customer (grants the `customer` service; independent of `role`)
   - `claims` (see below)
 - Users can register and login via API endpoints.
+- Every OTP login sets `isCustomer = true`: first-time logins create the user as a customer, and pre-provisioned staff (Operator/Technician/Admin) get a `Customers` profile on their first login. Admins can later assign or remove work roles without changing `isCustomer`; a former operator remains a regular customer.
 
 ### 2.2 Roles
 
@@ -57,7 +59,7 @@ The system must provide secure JWT-based authentication with refresh tokens, rol
 6. User-custom grants (UserPermission) live only in the auth DB and travel via token claims — a revocation propagates at most one access-token TTL (15m) later, or immediately on the next refresh.
 
 ### 3.1 JWT Access Tokens
-- Tokens include payload: `userId`, `role`, `permissions` (granted names only — role grants ∪ user grants, never children) and `typ: "access"`.
+- Tokens include payload: `userId`, `role`, `isCustomer`, `permissions` (granted names only — role grants ∪ user grants ∪ customer grants when `isCustomer`, never children) and `typ: "access"`.
 - Access tokens live **15 minutes** (short window: rotations happen often, revoked claims propagate fast).
 - Claims are computed at **every** issuance: `VerifyOtp` and `Refresh` both re-read the user from the DB, so role/grant changes take effect at most one refresh later (no frozen-role chains).
 
@@ -93,7 +95,7 @@ The system must provide secure JWT-based authentication with refresh tokens, rol
 
 ### 3.6 User grant management (admin)
 - `GET /Users/Admin` lists users with their role (paginated, searchable by mobile); `GET /Users/:id/GetUserPermissions` returns one user's personal grants. Together they seed the admin **Users & Permissions** screen (`client/app/admin/users`).
-- The screen also exposes `POST /Users/:id/SetRole` (role select) — a role change re-derives the role half of that user's coverage and applies at their next refresh.
+- The screen also exposes `POST /Users/:id/SetRole` (role select) — a role change re-derives the role half of that user's coverage and applies at their next refresh. Role changes publish `auth.api-user.update` so customer-service can idempotently create a missing `Customers` row (never deletes rows).
 - `PUT /Users/:id/SyncUserPermissions` **replaces** a user's personal grants in one atomic save (the user-grant twin of the role bulk sync):
   1. the target user must exist; every submitted name must exist in the catalog (fail-closed),
   2. only the real diff (adds/removes) hits the database, inside a single transaction.

@@ -19,6 +19,7 @@ export const REFRESH_REUSE_GRACE_MS = 30_000;
 export interface TokenPayload {
   userId: number;
   role?: string;
+  isCustomer?: boolean;
   /**
    * Granted permission names (role grants + user grants), top-level only.
    * The hierarchy is implicit: a service/controller grant covers all its
