@@ -157,6 +157,10 @@ Production notes:
 * Services sync their schema at boot with `prisma db push --accept-data-loss`
   (the repo has no committed migrations yet). For real production data, adopt
   `prisma migrate` and switch the boot command to `prisma migrate deploy`.
+* Before deploying the removal of the `NewUser` role, run
+  `scripts/migrate-newuser-role.sql` against the MySQL server once. It converts
+  existing accounts to `Customer` and reconciles old role grants before Prisma
+  syncs the reduced role enums.
 * HTTPS: TLS terminates at the edge (cloud load balancer / host nginx / Caddy)
   which forwards to the stack's nginx over plain HTTP; the containers themselves
   stay HTTP-only behind it.

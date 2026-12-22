@@ -14,8 +14,8 @@ The system must provide secure JWT-based authentication with refresh tokens, rol
 
 - Each user has:
   - `userId`
-  - `role` — staff/auth type (`Admin`, `NewUser`, `Customer`, `Operator`, `Technician`); drives staff permissions
-  - `isCustomer` — orthogonal flag: whether the person is also a customer (grants the `customer` service; independent of `role`)
+  - `role` — account type (`Admin`, `Customer`, `Operator`, `Technician`); drives staff permissions
+  - `isCustomer` — orthogonal flag: whether the person is also a customer (adds the Customer role grants, including customer-panel read access; independent of `role`)
   - `claims` (see below)
 - Users can register and login via API endpoints.
 - Every OTP login sets `isCustomer = true`: first-time logins create the user as a customer, and pre-provisioned staff (Operator/Technician/Admin) get a `Customers` profile on their first login. Admins can later assign or remove work roles without changing `isCustomer`; a former operator remains a regular customer.

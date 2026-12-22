@@ -4,7 +4,7 @@
 //   1. var unset            -> seed disabled, zero repo/publisher activity
 //   2. user missing         -> created with role=Admin + auth.api-user.create
 //                              published with the first-login payload shape
-//   3. user exists (NewUser)-> promoted to Admin, NO re-publish (would trip
+//   3. user exists (Customer)-> promoted to Admin, NO re-publish (would trip
 //                              customer-service's mobile-uniqueness check)
 //   4. user already Admin   -> no-op, no writes, no publish
 //   5. boot-idempotency     -> running the seed twice changes nothing
@@ -96,11 +96,11 @@ check("payload carries id/mobile (customer UserCreateEvent contract)", typeof p?
 check("payload is the full user row (same as organic first login)", p?.role === "Admin" && typeof p?.createdAt === "object");
 
 // ---------------------------------------------------------------------------
-console.log("\n━━━ 3. user exists as NewUser → promoted, NO re-publish ━━━");
+console.log("\n━━━ 3. user exists as Customer → promoted, NO re-publish ━━━");
 reset();
 const existingId = ++userSeq;
 users.set(existingId, {
-  id: existingId, mobile: "09121234567", role: "NewUser", createdAt: new Date(), updatedAt: new Date(),
+  id: existingId, mobile: "09121234567", role: "Customer", createdAt: new Date(), updatedAt: new Date(),
 });
 await seedService.seedAdminUser();
 check("same row kept (no duplicate)", users.size === 1 && users.get(existingId)?.mobile === "09121234567");

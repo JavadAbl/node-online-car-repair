@@ -163,7 +163,7 @@ const deletes = () => events.filter((e) => e.key === RMQ_P_RK_ROLE_PERMISSION_DE
 console.log("\n━━━ 1. catalog & roles readers ━━━");
 
 const roles = authService.getRoles();
-check("getRoles: all four enum values", JSON.stringify(roles) === JSON.stringify(["Admin", "NewUser", "Customer", "Operator"]), `got ${JSON.stringify(roles)}`);
+check("getRoles: all four enum values", JSON.stringify(roles) === JSON.stringify(["Admin", "Customer", "Operator", "Technician"]), `got ${JSON.stringify(roles)}`);
 
 const refs = await authService.getPermissionReferences();
 check("getPermissionReferences: full catalog, sorted", refs.length === catalog.length && refs[0].name === "auth" && refs[1].name === "auth.AuthController", `got ${refs.length}`);
@@ -294,14 +294,14 @@ let r = await hit("GET", "/Auth/Roles");
 check("GET /Auth/Roles: 401 without identity", r.status === 401);
 
 r = await hit("GET", "/Auth/Roles", undefined, admin);
-check("GET /Auth/Roles: Admin -> 200 with 4 roles", r.status === 200 && JSON.stringify(r.json) === JSON.stringify(["Admin", "NewUser", "Customer", "Operator"]), `got ${r.status} ${r.text.slice(0, 60)}`);
+check("GET /Auth/Roles: Admin -> 200 with 4 roles", r.status === 200 && JSON.stringify(r.json) === JSON.stringify(["Admin", "Customer", "Operator", "Technician"]), `got ${r.status} ${r.text.slice(0, 60)}`);
 
-r = await hit("GET", "/Auth/Roles", undefined, { "x-user-id": "7", "x-user-role": "NewUser" });
+r = await hit("GET", "/Auth/Roles", undefined, { "x-user-id": "7", "x-user-role": "Customer" });
 check("GET /Auth/Roles: non-admin without grant -> 403", r.status === 403, `got ${r.status}`);
 
 r = await hit("GET", "/Auth/Roles", undefined, {
   "x-user-id": "7",
-  "x-user-role": "NewUser",
+  "x-user-role": "Customer",
   "x-user-permissions": JSON.stringify(["auth.AuthController"]),
 });
 check("GET /Auth/Roles: controller-level claim covers the action -> 200", r.status === 200, `got ${r.status}`);
@@ -374,12 +374,12 @@ check("GET /Users/Admin: 401 without identity", r.status === 401);
 r = await hit2("GET", "/Users/Admin", undefined, admin);
 check("GET /Users/Admin: Admin -> 200, rows carry id/mobile/role", r.status === 200 && Array.isArray(r.json) && r.json.length === 2 && r.json[0].role !== undefined && r.json[0].mobile !== undefined, `got ${r.status} ${r.text.slice(0, 120)}`);
 
-r = await hit2("GET", "/Users/Admin", undefined, { "x-user-id": "7", "x-user-role": "NewUser" });
+r = await hit2("GET", "/Users/Admin", undefined, { "x-user-id": "7", "x-user-role": "Customer" });
 check("GET /Users/Admin: non-admin without grant -> 403", r.status === 403, `got ${r.status}`);
 
 r = await hit2("GET", "/Users/Admin", undefined, {
   "x-user-id": "7",
-  "x-user-role": "NewUser",
+  "x-user-role": "Customer",
   "x-user-permissions": JSON.stringify(["auth.UserController"]),
 });
 check("GET /Users/Admin: controller-level claim covers the action -> 200", r.status === 200, `got ${r.status}`);
@@ -402,12 +402,12 @@ check("PUT user sync with unknown permission: 400, nothing changed", r.status ==
 r = await hit2("PUT", "/Users/1/SyncUserPermissions", {}, admin);
 check("PUT user sync without permissionNames: 400 (schema)", r.status === 400, `got ${r.status}`);
 
-r = await hit2("PUT", "/Users/1/SyncUserPermissions", { permissionNames: ["auth"] }, { "x-user-id": "7", "x-user-role": "NewUser" });
+r = await hit2("PUT", "/Users/1/SyncUserPermissions", { permissionNames: ["auth"] }, { "x-user-id": "7", "x-user-role": "Customer" });
 check("PUT user sync: non-admin without grant -> 403", r.status === 403, `got ${r.status}`);
 
 r = await hit2("PUT", "/Users/1/SyncUserPermissions", { permissionNames: ["auth"] }, {
   "x-user-id": "7",
-  "x-user-role": "NewUser",
+  "x-user-role": "Customer",
   "x-user-permissions": JSON.stringify(["auth.UserController.SyncUserPermissions"]),
 });
 check("PUT user sync: exact action claim -> 200", r.status === 200, `got ${r.status} ${r.text.slice(0, 80)}`);

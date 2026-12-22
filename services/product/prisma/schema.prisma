@@ -72,7 +72,6 @@ model RolePermission {
 
 enum Role {
   Admin
-  NewUser
   Customer
   Operator
   Technician

@@ -42,13 +42,13 @@ describe('UserService', () => {
 
   describe('getOrCreateUserForLogin', () => {
     it('creates a first-time user as a customer and publishes the user-create event', async () => {
-      const user = { id: 23, mobile, role: Role.NewUser, isCustomer: true };
+      const user = { id: 23, mobile, role: Role.Customer, isCustomer: true };
       const { service, userRep, rmqPublisher } = makeService();
       userRep.create.mockResolvedValue(user);
 
       await expect(service.getOrCreateUserForLogin(mobile)).resolves.toEqual(user);
 
-      expect(userRep.create).toHaveBeenCalledWith({ data: { mobile, isCustomer: true } });
+      expect(userRep.create).toHaveBeenCalledWith({ data: { mobile, role: Role.Customer, isCustomer: true } });
       expect(rmqPublisher.publish).toHaveBeenCalledWith(RMQ_P_RK_USER_CREATE, user);
     });
 

@@ -27,8 +27,9 @@
 //     - Admin:    every service-level root (the guard additionally has a
 //                 hard-coded Admin bypass; the rows keep the data model
 //                 honest for tools that read grants directly)
-//     - Customer: the customer service root — customers manage their own
-//                 profile and vehicles/factors through it
+//     - Customer: the customer service root plus the read actions used by
+//                 the customer panel (own vehicles, service history, and
+//                 the services/technicians catalog)
 //     - Operator: the factor + vehicle + product roots (back-office staff
 //                 manage repairs, factors and stock)
 //
@@ -161,6 +162,10 @@ const ROLE_GRANTS: { role: Role; name: string }[] = [
   { role: Role.Admin, name: 'vehicle' },
   { role: Role.Admin, name: 'product' },
   { role: Role.Customer, name: 'customer' },
+  { role: Role.Customer, name: 'vehicle.VehicleController.GetCustomerVehicles' },
+  { role: Role.Customer, name: 'vehicle.VehicleServiceController.GetAllVehicleServices' },
+  { role: Role.Customer, name: 'product.ServiceController.getMany' },
+  { role: Role.Customer, name: 'product.TechnicianController.getMany' },
   { role: Role.Operator, name: 'factor' },
   { role: Role.Operator, name: 'vehicle' },
   { role: Role.Operator, name: 'product' },

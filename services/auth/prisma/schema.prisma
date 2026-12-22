@@ -13,7 +13,7 @@ datasource db {
 model User {
   id         Int     @id @default(autoincrement())
   mobile     String  @unique()
-  role       Role    @default(NewUser)
+  role       Role    @default(Customer)
   isCustomer Boolean @default(false)
 
   createdAt DateTime @default(now())
@@ -85,7 +85,6 @@ model RolePermission {
 // Enums-------------------------------------------------------------------------
 enum Role {
   Admin
-  NewUser
   Customer
   Operator
   Technician

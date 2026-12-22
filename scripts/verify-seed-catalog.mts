@@ -27,7 +27,7 @@ const stubbed = (src
   .replace(/import \{ PrismaClient \}[^;]+;\n/, '')
   .replace(
     /import \{ Role \}[^;]+;\n/,
-    'const Role = { Admin: "Admin", NewUser: "NewUser", Customer: "Customer", Operator: "Operator" } as const;\n',
+    'const Role = { Admin: "Admin", Customer: "Customer", Operator: "Operator", Technician: "Technician" } as const;\n',
   )
   + `
 // --- in-memory stub mirroring the auth schema's catalog + grants ---

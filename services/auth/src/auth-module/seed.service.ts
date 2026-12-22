@@ -3,7 +3,7 @@
 //
 // Chicken-and-egg problem this solves: granting roles requires an Admin
 // (every route is permission-guarded), but the first real user only ever
-// gets created through OTP login — with the default role NewUser and no
+// gets created through OTP login — with the default role Customer and no
 // grants. So the very first login can never bootstrap an Admin organically.
 //
 // Semantics (run once at boot, safe to repeat on every restart):
@@ -15,7 +15,7 @@
 //                                       isCustomer users, so the admin gets a
 //                                       profile only after their first login)
 //   - user exists with another role  -> promote to Admin (self-heals the
-//                                       "already logged in as NewUser" case)
+//                                       "already logged in as Customer" case)
 //                                       and publish auth.api-user.update
 //   - user exists as Admin           -> no-op
 //

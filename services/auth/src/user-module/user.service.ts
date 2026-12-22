@@ -28,7 +28,7 @@ export class UserService {
   async getOrCreateUserForLogin(mobile: string) {
     let user = await this.userRep.findUnique({ where: { mobile } });
     if (!user) {
-      user = await this.userRep.create({ data: { mobile, isCustomer: true } });
+      user = await this.userRep.create({ data: { mobile, role: Role.Customer, isCustomer: true } });
       await this.rmqPublisher.publish(RMQ_P_RK_USER_CREATE, user);
     } else if (!user.isCustomer) {
       // Every OTP login makes the user a customer. A staff account provisioned
