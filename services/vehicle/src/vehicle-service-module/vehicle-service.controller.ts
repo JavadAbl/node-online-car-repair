@@ -1,7 +1,11 @@
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, Query, Req } from '@nestjs/common';
 import { type FastifyRequest } from 'fastify';
 import { VehicleServiceEntityService } from './vehicle-service-entity.service';
-import { CreateVehicleServiceDto, UpdateVehicleServiceDto } from './dto/vehicle-service.dto';
+import {
+  CreateVehicleServiceDto,
+  UpdateTechnicianVehicleServiceStatusDto,
+  UpdateVehicleServiceDto,
+} from './dto/vehicle-service.dto';
 import { GetManyQueryDto } from '../common/dto/get-many-query.dto';
 import { type UserContext } from '../common/user-context';
 
@@ -33,10 +37,29 @@ export class VehicleServiceController {
     return this.vehicleServiceEntityService.getManyByVehicleId(request.user!.id, id, query);
   }
 
+  // Permission: vehicle.VehicleServiceController.GetTechnicianVehicleServices
+  @Get('Technician')
+  async GetTechnicianVehicleServices(
+    @Req() request: FastifyRequest & { user?: UserContext },
+    @Query() query: GetManyQueryDto,
+  ) {
+    return this.vehicleServiceEntityService.getManyByTechnicianMobile(request.user!.mobile, query);
+  }
+
   // Permission: vehicle.VehicleServiceController.GetVehicleServiceById
   @Get(':id')
   async GetVehicleServiceById(@Param('id', ParseIntPipe) id: number) {
     return this.vehicleServiceEntityService.getById(id);
+  }
+
+  // Permission: vehicle.VehicleServiceController.UpdateTechnicianVehicleServiceStatus
+  @Put(':id/TechnicianStatus')
+  async UpdateTechnicianVehicleServiceStatus(
+    @Req() request: FastifyRequest & { user?: UserContext },
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdateTechnicianVehicleServiceStatusDto,
+  ) {
+    return this.vehicleServiceEntityService.updateTechnicianStatus(id, request.user!.mobile, body.status);
   }
 
   // Permission: vehicle.VehicleServiceController.CreateVehicleService

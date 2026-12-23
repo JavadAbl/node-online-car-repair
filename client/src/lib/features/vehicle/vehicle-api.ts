@@ -10,6 +10,7 @@ import {
 import { VehicleCreateDto } from "./schema/requests/vehicle-create.schema";
 import { VehicleServiceCreateDto } from "./schema/requests/vehicle-service-create.schema";
 import { VehicleServiceDto } from "./schema/responses/vehicle-service.dto";
+import { VehicleServiceStatus } from "./vehicle-enums";
 
 const SERVICE_DOMAIN = "Vehicle-Api";
 
@@ -73,6 +74,18 @@ export const vehicleApi = createApi({
         getProvidesTags("vehicle-services", result?.items),
     }),
 
+    GetTechnicianVehicleServices: builder.query<
+      GetManyReply<VehicleServiceDto>,
+      GetManyQuery | void
+    >({
+      query: (params) => ({
+        url: `${SERVICE_DOMAIN}/VehicleServices/Technician`,
+        params: params ?? undefined,
+      }),
+      providesTags: (result) =>
+        getProvidesTags("vehicle-services", result?.items),
+    }),
+
     GetVehicleServiceById: builder.query<VehicleServiceDto, number>({
       query: (id) => ({
         url: `${SERVICE_DOMAIN}/VehicleServices/${id}`,
@@ -112,6 +125,19 @@ export const vehicleApi = createApi({
       invalidatesTags: (result, error, { id }) =>
         getUpdateInvalidatesTags("vehicle-services", id, false, error),
     }),
+
+    TechnicianVehicleServiceStatusUpdate: builder.mutation<
+      VehicleServiceDto,
+      { id: number; body: { status: VehicleServiceStatus } }
+    >({
+      query: ({ id, body }) => ({
+        url: `${SERVICE_DOMAIN}/VehicleServices/${id}/TechnicianStatus`,
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: (result, error, { id }) =>
+        getUpdateInvalidatesTags("vehicle-services", id, true, error),
+    }),
   }),
 });
 
@@ -123,6 +149,8 @@ export const {
   useGetVehicleServiceByIdQuery,
   useGetVehicleServiceByVehicleIdQuery,
   useGetCustomerVehicleServicesQuery,
+  useGetTechnicianVehicleServicesQuery,
   useVehicleServiceCreateMutation,
   useVehicleServiceUpdateMutation,
+  useTechnicianVehicleServiceStatusUpdateMutation,
 } = vehicleApi;

@@ -13,4 +13,5 @@ export interface VehicleServiceDto {
   vehicleId: number;
   serviceId: number;
   serviceName: string;
+  price: number;
 }

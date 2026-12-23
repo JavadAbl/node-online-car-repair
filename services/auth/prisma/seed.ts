@@ -40,6 +40,8 @@
 //   isCustomer users; the admin gets one after their first OTP login).
 //   Keep SEED_ADMIN_MOBILE set in .env (see .env.local.example) and the
 //   first boot creates the admin.
+//   A local demo Customer USER is seeded only with SEED_DEMO_DATA=1 so its
+//   fixed id matches the customer and vehicle demo rows across databases.
 //
 // Idempotency: catalog entries are upserted, the seeded roles' grants are
 // deleted and re-created wholesale — safe to re-run on every reset.
@@ -63,6 +65,8 @@ const prisma = new PrismaClient({
     allowPublicKeyRetrieval: true,
   }),
 });
+
+const DEMO_CUSTOMER = { id: 9_000_001, mobile: '09033314999' } as const;
 
 /**
  * Same derivation as the boot-time collectRoutePermissions + derivePermissionList:
@@ -140,9 +144,11 @@ const CATALOG: { name: string; type: 'Service' | 'Controller' | 'Action' }[] = [
     VehicleServiceController: [
       'GetAllVehicleServices',
       'GetVehicleServicesByVehicleId',
+      'GetTechnicianVehicleServices',
       'GetVehicleServiceById',
       'CreateVehicleService',
       'UpdateVehicleService',
+      'UpdateTechnicianVehicleServiceStatus',
       'DeleteVehicleService',
     ],
   }),
@@ -166,6 +172,8 @@ const ROLE_GRANTS: { role: Role; name: string }[] = [
   { role: Role.Customer, name: 'vehicle.VehicleServiceController.GetAllVehicleServices' },
   { role: Role.Customer, name: 'product.ServiceController.getMany' },
   { role: Role.Customer, name: 'product.TechnicianController.getMany' },
+  { role: Role.Technician, name: 'vehicle.VehicleServiceController.GetTechnicianVehicleServices' },
+  { role: Role.Technician, name: 'vehicle.VehicleServiceController.UpdateTechnicianVehicleServiceStatus' },
   { role: Role.Operator, name: 'factor' },
   { role: Role.Operator, name: 'vehicle' },
   { role: Role.Operator, name: 'product' },
@@ -190,6 +198,15 @@ async function main(): Promise<void> {
     data: ROLE_GRANTS.map((g) => ({ role: g.role, permissionName: g.name })),
   });
   console.log(`[seed] role grants: ${ROLE_GRANTS.length} rows across ${seededRoles.join(', ')}`);
+
+  if (process.env.SEED_DEMO_DATA === '1') {
+    await prisma.user.upsert({
+      where: { id: DEMO_CUSTOMER.id },
+      update: { mobile: DEMO_CUSTOMER.mobile, role: Role.Customer, isCustomer: true },
+      create: { ...DEMO_CUSTOMER, role: Role.Customer, isCustomer: true },
+    });
+    console.log(`[seed] demo customer user ${DEMO_CUSTOMER.id} (${DEMO_CUSTOMER.mobile})`);
+  }
 
   console.log('[seed] auth database seeded');
   console.log('[seed] NOTE: the bootstrap admin USER is created at service boot');

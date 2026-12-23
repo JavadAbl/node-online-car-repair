@@ -8,6 +8,7 @@ import {
   Menu,
   Phone,
   CarIcon,
+  ClipboardList,
   ToolboxIcon,
   LogOutIcon,
 } from "lucide-react";
@@ -104,6 +105,15 @@ export function Navbar() {
                   </Button>
                 )}
 
+                {role === "Technician" && (
+                  <Button variant="secondary" asChild>
+                    <Link href="/technician-panel/cartable">
+                      <span>Job Cartable</span>
+                      <ClipboardList />
+                    </Link>
+                  </Button>
+                )}
+
                 {role === "Admin" && (
                   <Button variant="destructive" asChild>
                     <Link href="/admin">
@@ -170,6 +180,15 @@ export function Navbar() {
                 </Link>
 
                 <Separator className="my-4 bg-border" />
+
+                {isAuth && role === "Technician" && (
+                  <Button variant="secondary" asChild className="w-full">
+                    <Link href="/technician-panel/cartable">
+                      <ClipboardList className="mr-2 h-4 w-4" />
+                      Job Cartable
+                    </Link>
+                  </Button>
+                )}
 
                 <Button className="bg-primary hover:bg-primary/90 text-primary-foreground w-full">
                   Book Now

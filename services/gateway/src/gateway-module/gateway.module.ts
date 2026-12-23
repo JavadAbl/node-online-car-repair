@@ -56,7 +56,7 @@ export class ProxyRegistrar implements OnModuleInit {
             return reply.from(wildcardValue, {
               rewriteRequestHeaders: (req: any, headers: any) => ({
                 ...stripUserHeadersSafe(headers),
-                ...identityHeadersSafe(jwtPayload),
+                ...identityHeadersSafe(jwtPayload, serviceName === 'vehicle-api'),
               }),
 
               onError: (_reply: any, error: any) => {
@@ -115,20 +115,25 @@ export class ProxyRegistrar implements OnModuleInit {
 function stripUserHeadersSafe(headers: any) {
   const safe: Record<string, any> = { ...headers };
   delete safe['x-user-id'];
+  delete safe['x-user-mobile'];
   delete safe['x-user-role'];
   delete safe['x-user-permissions'];
   return safe;
 }
 
-function identityHeadersSafe(jwtPayload: any): Record<string, string> {
+function identityHeadersSafe(jwtPayload: any, includeMobile = false): Record<string, string> {
   const permissions = Array.isArray(jwtPayload?.permissions)
     ? jwtPayload.permissions.filter((p: unknown): p is string => typeof p === 'string')
     : [];
-  return {
+  const headers: Record<string, string> = {
     'x-user-id': jwtPayload?.userId === undefined || jwtPayload?.userId === null ? '' : String(jwtPayload.userId),
     'x-user-role': jwtPayload?.role === undefined || jwtPayload?.role === null ? '' : String(jwtPayload.role),
     'x-user-permissions': JSON.stringify(permissions),
   };
+  if (includeMobile && typeof jwtPayload?.mobile === 'string') {
+    headers['x-user-mobile'] = jwtPayload.mobile;
+  }
+  return headers;
 }
 
 @Module({

@@ -41,7 +41,7 @@ export interface SessionContext {
   userAgent?: string;
 }
 
-export type UserRef = { id: number; role: Role; isCustomer?: boolean };
+export type UserRef = { id: number; mobile?: string; role: Role; isCustomer?: boolean };
 
 // ---------------------------------------------------------------------------
 // Helper: generate a random OTP (mock short-circuits to the fixed value)
@@ -163,7 +163,7 @@ export class AuthService {
     });
 
     return this.tokenService.generateTokens(
-      { userId: user.id, role: user.role, isCustomer: user.isCustomer, permissions },
+      { userId: user.id, mobile: user.mobile, role: user.role, isCustomer: user.isCustomer, permissions },
       { refreshJti: jti },
     );
   }
@@ -248,7 +248,7 @@ export class AuthService {
             },
           });
           return this.tokenService.generateTokens(
-            { userId: user.id, role: user.role, isCustomer: user.isCustomer, permissions },
+            { userId: user.id, mobile: user.mobile, role: user.role, isCustomer: user.isCustomer, permissions },
             { refreshJti: graceJti },
           );
         }
@@ -263,7 +263,7 @@ export class AuthService {
     }
 
     return this.tokenService.generateTokens(
-      { userId: user.id, role: user.role, isCustomer: user.isCustomer, permissions },
+      { userId: user.id, mobile: user.mobile, role: user.role, isCustomer: user.isCustomer, permissions },
       { refreshJti: successorJti },
     );
   }

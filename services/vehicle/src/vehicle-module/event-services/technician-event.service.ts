@@ -6,6 +6,7 @@ export type CreateTechnicianEvent = {
   firstName: string;
   lastName: string;
   technicianNumber: string;
+  mobile?: string;
   // The publisher sends its FULL Technician row; workShift/image/rating/
   // profession/createdAt/updatedAt/... exist at runtime but are dropped by
   // the destructuring in TechnicianEventService (the mirror has no such
@@ -17,6 +18,7 @@ export type UpdateTechnicianEvent = {
   firstName?: string;
   lastName?: string;
   technicianNumber?: string;
+  mobile?: string;
 };
 
 /**
@@ -35,21 +37,22 @@ export class TechnicianEventService {
   constructor(private readonly technicianRep: TechnicianReferenceRepository) {}
 
   async createTechnician(payload: CreateTechnicianEvent) {
-    const { id, firstName, lastName, technicianNumber } = payload;
-    await this.technicianRep.checkDuplicateBy({ select: { id: true }, where: { id } }, 'id', id);
-    return await this.technicianRep.create({
+    const { id, firstName, lastName, technicianNumber, mobile } = payload;
+    return await this.technicianRep.upsert({
+      where: { id },
       select: { id: true },
-      data: { id, firstName, lastName, technicianNumber },
+      create: { id, firstName, lastName, technicianNumber, mobile },
+      update: { firstName, lastName, technicianNumber, mobile },
     });
   }
 
   async updateTechnician(payload: UpdateTechnicianEvent) {
-    const { id, firstName, lastName, technicianNumber } = payload;
+    const { id, firstName, lastName, technicianNumber, mobile } = payload;
     await this.technicianRep.findAndCheckExistsBy({ select: { id: true }, where: { id } }, 'id', id);
     return await this.technicianRep.update({
       select: { id: true },
       where: { id },
-      data: { firstName, lastName, technicianNumber },
+      data: { firstName, lastName, technicianNumber, mobile },
     });
   }
 }

@@ -28,6 +28,7 @@ export class UserContextInterceptor implements NestInterceptor {
 
     request.user = {
       id: Number(header('x-user-id')),
+      mobile: header('x-user-mobile') ?? '',
       role: header('x-user-role') ?? '',
       permissions: parseClaims(header('x-user-permissions')),
     };

@@ -54,6 +54,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { VehicleServiceDto } from "@/lib/features/vehicle/schema/responses/vehicle-service.dto";
 
+const formatPrice = (price: number) =>
+  `${new Intl.NumberFormat("en-US").format(price)} تومان`;
+
 export default function CustomerFactorsPage() {
   // State Management
   const [searchTerm, setSearchTerm] = useState("");
@@ -200,6 +203,8 @@ export default function CustomerFactorsPage() {
                     Technician
                   </TableHead>
 
+                  <TableHead className="hidden sm:table-cell">Price</TableHead>
+
                   <TableHead className="hidden lg:table-cell">Status</TableHead>
                   <TableHead className="hidden lg:table-cell">
                     Service Date
@@ -218,6 +223,10 @@ export default function CustomerFactorsPage() {
 
                     <TableCell className="hidden sm:table-cell">
                       {item.technicianName}
+                    </TableCell>
+
+                    <TableCell className="hidden sm:table-cell font-medium">
+                      {formatPrice(item.price)}
                     </TableCell>
 
                     <TableCell className="hidden lg:table-cell">

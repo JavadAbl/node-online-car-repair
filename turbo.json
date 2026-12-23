@@ -11,6 +11,9 @@
     "prisma:seed": {
       "cache": false
     },
+     "prisma:reset": {
+      "cache": false
+    },
     "prisma:generate": {
       "cache": false
     },

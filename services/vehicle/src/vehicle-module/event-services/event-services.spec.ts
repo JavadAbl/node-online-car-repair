@@ -46,6 +46,7 @@ const fullTechnicianRow: CreateTechnicianEvent & Record<string, unknown> = {
   firstName: 'Javad',
   lastName: 'Akbari',
   technicianNumber: 'T-001',
+  mobile: '09121234567',
   workShift: 'MORNING',
   image: null,
   rating: 4.5,
@@ -57,11 +58,12 @@ const fullTechnicianRow: CreateTechnicianEvent & Record<string, unknown> = {
 // The exact column sets the local mirrors own (their Prisma schemas).
 const CUSTOMER_COLUMNS = ['id', 'firstName', 'lastName', 'email', 'mobile', 'city', 'address'];
 const SERVICE_COLUMNS = ['id', 'name', 'price', 'discountPercent'];
-const TECHNICIAN_COLUMNS = ['id', 'firstName', 'lastName', 'technicianNumber'];
+const TECHNICIAN_COLUMNS = ['id', 'firstName', 'lastName', 'technicianNumber', 'mobile'];
 
 function mockRepo() {
   return {
     create: jest.fn().mockResolvedValue({ id: 1 }),
+    upsert: jest.fn().mockResolvedValue({ id: 1 }),
     update: jest.fn().mockResolvedValue({ id: 1 }),
     checkDuplicateBy: jest.fn().mockResolvedValue(undefined),
     findAndCheckExistsBy: jest.fn().mockResolvedValue({ id: 1 }),
@@ -130,13 +132,13 @@ describe('mirror event services pick only local columns (regression: PrismaClien
   });
 
   describe('TechnicianEventService', () => {
-    it('createTechnician forwards ONLY the TechnicianReference columns', async () => {
+    it('createTechnician upserts ONLY the TechnicianReference columns', async () => {
       const rep = mockRepo();
       const svc = new TechnicianEventService(rep as any);
 
       await svc.createTechnician(fullTechnicianRow as CreateTechnicianEvent);
 
-      const { data } = rep.create.mock.calls[0][0];
+      const { create: data } = rep.upsert.mock.calls[0][0];
       expectOnlyLocalColumns(data, TECHNICIAN_COLUMNS);
       expect(data.technicianNumber).toBe('T-001');
     });

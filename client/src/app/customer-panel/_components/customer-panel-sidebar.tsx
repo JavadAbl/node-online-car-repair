@@ -20,11 +20,6 @@ import {
 } from "@/components/ui/collapsible";
 import {
   Home,
-  User,
-  ShoppingBag,
-  Heart,
-  MessageCircle,
-  Settings,
   ChevronDown,
   LogOut,
   ArrowLeft,
@@ -36,6 +31,10 @@ import Link from "next/link";
 import clsx from "clsx";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/shared/utils";
+import { useAppDispatch, useAppSelector } from "@/lib/hooks/use-state";
+import { useLogoutMutation } from "@/lib/features/auth/auth-api";
+import { authActions } from "@/lib/features/auth/auth-slice";
+import { useRouter } from "next/navigation";
 
 type MenuItem = {
   title: string;
@@ -51,10 +50,7 @@ type MenuGroup = {
 const customerMenu: MenuGroup[] = [
   {
     title: "Dashboard",
-    items: [
-      { title: "Overview", url: "/customer-panel", icon: Home },
-      { title: "Profile", url: "/customer-panel/profile", icon: User },
-    ],
+    items: [{ title: "Overview", url: "/customer-panel", icon: Home }],
   },
   {
     title: "Vehicles & Services",
@@ -72,25 +68,11 @@ const customerMenu: MenuGroup[] = [
       },
     ],
   },
-  {
-    title: "Support",
-    items: [
-      {
-        title: "Messages",
-        url: "/customer-panel/messages",
-        icon: MessageCircle,
-      },
-    ],
-  },
-  {
-    items: [
-      { title: "Settings", url: "/customer-panel/settings", icon: Settings },
-    ],
-  },
 ];
 
 export default function CustomerSidebar() {
   const pathname = usePathname();
+  const mobile = useAppSelector((state) => state.auth.user?.mobile);
 
   return (
     <Sidebar className="bg-sidebar text-sidebar-foreground border-r border-sidebar-border">
@@ -177,7 +159,7 @@ export default function CustomerSidebar() {
       </SidebarContent>
 
       {/* Footer */}
-      <CustomerSidebarFooter customerName="John Doe" />
+      <CustomerSidebarFooter customerName={mobile || "Customer"} />
     </Sidebar>
   );
 }
@@ -187,6 +169,23 @@ type Props = {
 };
 
 export function CustomerSidebarFooter({ customerName }: Props) {
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+  const refreshToken = useAppSelector((state) => state.auth.refreshToken);
+  const [mutateLogout, { isLoading: isLoggingOut }] = useLogoutMutation();
+
+  const handleLogout = async () => {
+    if (refreshToken) {
+      try {
+        await mutateLogout({ refreshToken }).unwrap();
+      } catch {
+        // The local session must still be cleared if the token is already invalid.
+      }
+    }
+    dispatch(authActions.logout());
+    router.replace("/");
+  };
+
   return (
     <SidebarFooter className="border-t border-sidebar-border p-3">
       {/* User */}
@@ -208,18 +207,6 @@ export function CustomerSidebarFooter({ customerName }: Props) {
             asChild
             className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
           >
-            <Link href="/customer/settings" className="flex items-center gap-2">
-              <Settings className="h-4 w-4" />
-              <span>Settings</span>
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-
-        <SidebarMenuItem>
-          <SidebarMenuButton
-            asChild
-            className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-          >
             <Link href="/" className="flex items-center gap-2">
               <ArrowLeft className="h-4 w-4" />
               <span>Return to App</span>
@@ -229,16 +216,14 @@ export function CustomerSidebarFooter({ customerName }: Props) {
 
         <SidebarMenuItem>
           <SidebarMenuButton
-            asChild
             className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            onClick={handleLogout}
+            disabled={isLoggingOut}
           >
-            <Link
-              href="/logout"
-              className="flex items-center gap-2 text-destructive"
-            >
+            <span className="flex items-center gap-2 text-destructive">
               <LogOut className="h-4 w-4" />
-              <span>Logout</span>
-            </Link>
+              <span>{isLoggingOut ? "Logging out..." : "Logout"}</span>
+            </span>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>

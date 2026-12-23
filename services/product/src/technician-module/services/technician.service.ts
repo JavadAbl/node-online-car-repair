@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, OnApplicationBootstrap } from '@nestjs/common';
 import { CreateTechnicianDto } from '../dto/request/create-technician.dto';
 import { UpdateTechnicianDto } from '../dto/request/update-technician.dto';
 import { TechnicianDto } from '../dto/response/technician.dto';
@@ -15,22 +15,41 @@ import {
 import { GetManyReply } from 'src/common/dto/response/get-many-reply';
 
 @Injectable()
-export class TechnicianService {
+export class TechnicianService implements OnApplicationBootstrap {
   constructor(
     private readonly technicianRep: TechnicianRepository,
     private readonly rmqPublisher: RabbitMQPublisher,
   ) {}
 
+  async onApplicationBootstrap() {
+    // Replay the current roster through the idempotent vehicle reference
+    // upsert. This also backfills additive mirror fields for existing rows.
+    const { items } = await this.technicianRep.findMany({
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        technicianNumber: true,
+        mobile: true,
+      },
+    });
+    for (const technician of items) {
+      await this.rmqPublisher.publish(RMQ_P_RK_TECHNICIAN_CREATE, technician);
+    }
+  }
+
   async create(payload: CreateTechnicianDto): Promise<TechnicianDto> {
+    const normalizedPayload = { ...payload, mobile: payload.mobile.trim() };
+    if (!normalizedPayload.mobile) throw new BadRequestException('Mobile is required');
     const { technicianNumber } = payload;
     await this.technicianRep.checkDuplicateBy(
       { where: { technicianNumber } },
       'technicianNumber',
       technicianNumber,
     );
-    const technician = await this.technicianRep.create({ data: payload });
+    const technician = await this.technicianRep.create({ data: normalizedPayload });
     await this.rmqPublisher.publish(RMQ_P_RK_TECHNICIAN_CREATE, technician);
-    await this.rmqPublisher.publish(RMQ_P_RK_TECHNICIAN_USER_CREATE, { mobile: payload.mobile });
+    await this.rmqPublisher.publish(RMQ_P_RK_TECHNICIAN_USER_CREATE, { mobile: normalizedPayload.mobile });
     return plainToInstance(TechnicianDto, technician);
   }
 

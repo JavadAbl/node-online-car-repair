@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
-import { IsDateString, IsInt, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsDateString, IsEnum, IsInt, IsOptional, IsString, MaxLength } from 'class-validator';
+import { VehicleServiceStatus } from '../../infrastructure/database/generated/prisma/enums';
 
 export class CreateVehicleServiceDto {
   @IsDateString()
@@ -56,4 +57,9 @@ export class UpdateVehicleServiceDto {
   @Type(() => Number)
   @IsInt()
   serviceId?: number;
+}
+
+export class UpdateTechnicianVehicleServiceStatusDto {
+  @IsEnum(VehicleServiceStatus)
+  status!: VehicleServiceStatus;
 }

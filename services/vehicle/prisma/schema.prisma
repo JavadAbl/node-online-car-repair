@@ -84,6 +84,7 @@ model TechnicianReference {
   firstName        String
   lastName         String
   technicianNumber String
+  mobile           String? @unique
 
   vehicleServices VehicleService[]
 }

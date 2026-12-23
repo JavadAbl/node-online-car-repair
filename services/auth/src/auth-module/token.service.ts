@@ -18,6 +18,7 @@ export const REFRESH_REUSE_GRACE_MS = 30_000;
 
 export interface TokenPayload {
   userId: number;
+  mobile?: string;
   role?: string;
   isCustomer?: boolean;
   /**

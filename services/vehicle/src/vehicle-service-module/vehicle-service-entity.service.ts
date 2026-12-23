@@ -1,4 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { buildFindManyArgs } from '@car-repair/data';
 import { Repository } from '../infrastructure-modules/prisma-module/common.repository';
 import { PrismaProvider } from '../infrastructure-modules/prisma-module/prisma.provider';
@@ -6,6 +12,7 @@ import { VehicleRepository } from '../vehicle-module/vehicle.service';
 import { FactorRpcClient } from '../infrastructure-modules/rmq-module/factor-rpc.client';
 import { CreateVehicleServiceDto, UpdateVehicleServiceDto } from './dto/vehicle-service.dto';
 import { GetManyQueryDto } from '../common/dto/get-many-query.dto';
+import { VehicleServiceStatus } from '../infrastructure/database/generated/prisma/enums';
 
 @Injectable()
 export class VehicleServiceRepository extends Repository<'vehicleService'> {
@@ -19,6 +26,7 @@ function toDto(item: any) {
   return {
     ...item,
     serviceName: item.service.name,
+    price: item.service.price,
     vehicleModel: item.vehicle.model,
     serviceDate: item.serviceDate.toISOString(),
     technicianName: item.technician.firstName + ' ' + item.technician.lastName,
@@ -31,7 +39,7 @@ function toDto(item: any) {
 
 const LIST_INCLUDE = {
   include: {
-    service: { select: { name: true } },
+    service: { select: { name: true, price: true } },
     vehicle: { select: { model: true } },
     technician: true,
   },
@@ -67,6 +75,31 @@ export class VehicleServiceEntityService {
     return { ...data, items: (data.items as any[]).map(toDto) };
   }
 
+  async getManyByTechnicianMobile(technicianMobile: string, query: GetManyQueryDto) {
+    if (!technicianMobile) throw new UnauthorizedException('Technician identity is unavailable');
+    const search = query.search?.trim();
+    const predicate = buildFindManyArgs({ ...query, search } as any);
+    const searchWhere = search
+      ? {
+          OR: [
+            { description: { contains: search } },
+            { service: { name: { contains: search } } },
+            { vehicle: { model: { contains: search } } },
+            { vehicle: { licensePlate: { contains: search } } },
+          ],
+        }
+      : undefined;
+    const data = await this.vehicleServiceRep.findManyWithCount({
+      ...predicate,
+      ...LIST_INCLUDE,
+      where: {
+        AND: [{ technician: { is: { mobile: technicianMobile } } }, ...(searchWhere ? [searchWhere] : [])],
+      },
+      orderBy: predicate.orderBy ?? { serviceDate: 'desc' },
+    } as any);
+    return { ...data, items: (data.items as any[]).map(toDto) };
+  }
+
   getById(id: number) {
     return this.vehicleServiceRep.findUnique({ where: { id } });
   }
@@ -94,6 +127,42 @@ export class VehicleServiceEntityService {
   async update(id: number, payload: UpdateVehicleServiceDto) {
     await this.vehicleServiceRep.findAndCheckExistsBy({ where: { id }, select: { id: true } }, 'id', id);
     return this.vehicleServiceRep.update({ where: { id }, data: payload as any });
+  }
+
+  async updateTechnicianStatus(id: number, technicianMobile: string, status: VehicleServiceStatus) {
+    if (!technicianMobile) throw new UnauthorizedException('Technician identity is unavailable');
+    const job = await this.vehicleServiceRep.findFirst({
+      where: { id, technician: { is: { mobile: technicianMobile } } },
+      select: { id: true, status: true },
+    });
+    if (!job) throw new NotFoundException(`Vehicle service with id ${id} not found`);
+
+    const nextStatus =
+      job.status === VehicleServiceStatus.Pending
+        ? VehicleServiceStatus.InWork
+        : job.status === VehicleServiceStatus.InWork
+          ? VehicleServiceStatus.Done
+          : null;
+    if (status !== nextStatus) {
+      throw new BadRequestException(
+        `Vehicle service status can only advance to ${nextStatus ?? 'no further status'}`,
+      );
+    }
+
+    const result = await this.vehicleServiceRep.updateMany({
+      where: { id, technician: { is: { mobile: technicianMobile } }, status: job.status },
+      data: { status },
+    });
+    if (result.count !== 1) {
+      throw new ConflictException('Vehicle service status changed; refresh and try again');
+    }
+
+    const updated = await this.vehicleServiceRep.findFirst({
+      where: { id, technician: { is: { mobile: technicianMobile } } },
+      ...LIST_INCLUDE,
+    } as any);
+    if (!updated) throw new NotFoundException(`Vehicle service with id ${id} not found`);
+    return toDto(updated);
   }
 
   async deleteById(id: number) {

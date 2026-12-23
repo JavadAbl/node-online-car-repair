@@ -46,6 +46,7 @@ const prisma = new PrismaClient({
 // ids start at 1; the source services would need 9M+ customers to collide).
 const DEMO = {
   customerId: 9_000_001,
+  customerMobile: '09033314999',
   serviceId: 9_000_002,
   technicianId: 9_000_003,
   vehicle1Vin: 'DEMO-VEHICLE-0000001',
@@ -56,13 +57,20 @@ async function seedDemo(): Promise<void> {
   // Reference rows (mirrors of customer/product rows; demo-only).
   await prisma.customerReference.upsert({
     where: { id: DEMO.customerId },
-    update: {},
+    update: {
+      firstName: 'Demo',
+      lastName: 'Customer',
+      email: 'demo.customer@example.com',
+      mobile: DEMO.customerMobile,
+      city: 'Tehran',
+      address: 'Demo Street 1',
+    },
     create: {
       id: DEMO.customerId,
       firstName: 'Demo',
       lastName: 'Customer',
       email: 'demo.customer@example.com',
-      mobile: '09120000001',
+      mobile: DEMO.customerMobile,
       city: 'Tehran',
       address: 'Demo Street 1',
     },
